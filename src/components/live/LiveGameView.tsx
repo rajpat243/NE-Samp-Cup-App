@@ -23,6 +23,7 @@ export function LiveGameView({ bundle }: { bundle: GameBundle }) {
         remaining={remaining}
         court={[formatSlotTime(bundle.game.slot_start), bundle.court].filter(Boolean).join(" · ")}
         mode={live.mode}
+        offset={offset}
       />
       <BoxScoreCard home={bundle.home} away={bundle.away} events={live.events} />
       <RecentPlays events={live.events} home={bundle.home} away={bundle.away} />

@@ -19,11 +19,12 @@ export function SectionTitle({ children, className }: { children: ReactNode; cla
   return <h2 className={cn("text-xl font-bold text-text sm:text-2xl", className)}>{children}</h2>;
 }
 
-export type GameStatus = "live" | "upcoming" | "final";
+export type GameStatus = "live" | "review" | "upcoming" | "final";
 
 export function StatusBadge({ status }: { status: GameStatus }) {
   const styles: Record<GameStatus, string> = {
     live: "bg-live-soft text-live",
+    review: "bg-navy text-card",
     upcoming: "bg-chip text-chip-text",
     final: "bg-orange-soft text-orange",
   };

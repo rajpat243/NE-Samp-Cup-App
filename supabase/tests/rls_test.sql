@@ -133,7 +133,16 @@ select tests.eq((select clock_remaining_ms::text from public.clock_set('22222222
 select public.clock_start('22222222-0000-0000-0000-000000000001');
 select tests.eq((select (home_timeouts_used::text || ':' || clock_running::text) from public.call_timeout('22222222-0000-0000-0000-000000000001', '11111111-0000-0000-0000-00000000000a')), '1:false', 'timeout used and clock paused');
 select tests.expect_fail($$select public.call_timeout('22222222-0000-0000-0000-000000000001', '11111111-0000-0000-0000-00000000000a')$$, '55000');
+select tests.eq((select (timeout_team_id::text || ':' || (timeout_started_at is not null)::text) from public.games where id = '22222222-0000-0000-0000-000000000001'), '11111111-0000-0000-0000-00000000000a:true', 'timeout team and start time recorded for everyone');
+select tests.eq((select (timeout_started_at is null)::text from public.clock_start('22222222-0000-0000-0000-000000000001')), 'true', 'restarting the clock ends the timeout');
+select public.clock_pause('22222222-0000-0000-0000-000000000001');
 select tests.expect_fail($$select public.record_stat('22222222-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'pts', 2)$$, '42501');
+reset role;
+
+-- player cannot end a timeout
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select tests.expect_fail($$select public.end_timeout('22222222-0000-0000-0000-000000000001')$$, '42501');
 reset role;
 
 -- ---------- 5. stats keeper records; score follows the points ----------

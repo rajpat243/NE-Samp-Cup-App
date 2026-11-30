@@ -17,7 +17,6 @@ import { useBusy, useGameClock, useLiveGame, useServerOffset } from "@/lib/live/
 import type { Duty, GameBundle, GameRow, StatEvent, StatKind, TeamSide } from "@/lib/live/types";
 import {
   PHASE_MS,
-  TIMEOUT_MS,
   foulPenalty,
   formatClock,
   isPlayingPhase,
@@ -25,11 +24,11 @@ import {
 } from "@/lib/tournament/clock";
 import { BoxScoreCard, RecentPlays, StatusTag } from "./BoxScore";
 import { Scoreboard } from "./Scoreboard";
+import { useTimeoutLeft } from "./TimeoutBanner";
 import { rpcMessage, useToasts } from "./Toasts";
 
 type Tab = "stats" | "clock";
 
-const nowMs = () => Date.now();
 
 function BigButton({
   children,
@@ -284,38 +283,26 @@ function ClockPanel({
   locked,
   onGame,
   push,
+  offset,
 }: {
   game: GameRow;
   home: TeamSide | null;
   away: TeamSide | null;
   remaining: number;
   locked: boolean;
+  offset: number;
   onGame: (g: GameRow) => void;
   push: (m: string, tone?: "error" | "info") => void;
 }) {
   const { busy, call } = useRpc(push);
   const confirm = useConfirm();
-  // Local 30 second timeout countdown on the clock keeper's phone.
-  const [timeout, setTimeoutState] = useState<{ team: string; endsAt: number } | null>(null);
-  const [timeoutLeft, setTimeoutLeft] = useState(0);
-  useEffect(() => {
-    if (!timeout) return;
-    const tick = () => {
-      const left = Math.max(0, timeout.endsAt - nowMs());
-      setTimeoutLeft(left);
-      if (left === 0) {
-        push(`Timeout over for ${timeout.team}. Resume the clock.`, "info");
-        if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.([200, 100, 200]);
-        setTimeoutState(null);
-      }
-    };
-    const first = setTimeout(tick, 0);
-    const id = setInterval(tick, 250);
-    return () => {
-      clearTimeout(first);
-      clearInterval(id);
-    };
-  }, [timeout, push]);
+  // Shared 30 second timeout countdown, from the timeout start time the server recorded.
+  const timeoutLeft = useTimeoutLeft(game, offset, () => {
+    push("Timeout over. Resume the clock.", "info");
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.([200, 100, 200]);
+  });
+  const timeoutTeam =
+    game.timeout_team_id === home?.id ? home : game.timeout_team_id === away?.id ? away : null;
 
   const phaseMs = PHASE_MS[game.status] ?? 0;
   const hasClock = phaseMs > 0;
@@ -334,18 +321,15 @@ function ClockPanel({
   }
   async function advance() {
     const g = await call<GameRow>("advance", "advance_phase", { p_game: game.id });
-    if (g) {
-      onGame(g);
-      setTimeoutState(null);
-    }
+    if (g) onGame(g);
   }
   async function callTimeout(team: TeamSide) {
     const g = await call<GameRow>(`to-${team.id}`, "call_timeout", { p_game: game.id, p_team: team.id });
-    if (g) {
-      onGame(g);
-      setTimeoutLeft(TIMEOUT_MS);
-      setTimeoutState({ team: team.name, endsAt: nowMs() + TIMEOUT_MS });
-    }
+    if (g) onGame(g);
+  }
+  async function endTimeout() {
+    const g = await call<GameRow>("end-timeout", "end_timeout", { p_game: game.id });
+    if (g) onGame(g);
   }
 
   // Ending a half while time is still on the clock needs a second tap.
@@ -353,13 +337,13 @@ function ClockPanel({
 
   return (
     <div className="space-y-4">
-      {timeout && (
+      {timeoutLeft > 0 && (
         <Card className="border-orange bg-orange-soft px-4 py-3 text-center" >
-          <p className="text-sm font-bold text-orange uppercase">Timeout · {timeout.team}</p>
+          <p className="text-sm font-bold text-orange uppercase">Timeout{timeoutTeam ? ` · ${timeoutTeam.name}` : ""}</p>
           <p className="font-mono text-5xl font-extrabold text-orange tabular-nums" data-testid="timeout-countdown">
             {formatClock(timeoutLeft)}
           </p>
-          <button type="button" className="mt-1 text-sm font-semibold text-orange underline" onClick={() => setTimeoutState(null)}>
+          <button type="button" className="mt-1 text-sm font-semibold text-orange underline" onClick={endTimeout}>
             End timeout early
           </button>
         </Card>
@@ -547,7 +531,7 @@ export function ScorekeeperConsole({
   return (
     <div className="space-y-4">
       <div className="sticky top-0 z-20 -mx-4 bg-bg/95 px-4 pt-1 pb-2 backdrop-blur sm:-mx-6 sm:px-6">
-        <Scoreboard game={game} home={bundle.home} away={bundle.away} remaining={remaining} court={bundle.court} mode={live.mode} compact />
+        <Scoreboard game={game} home={bundle.home} away={bundle.away} remaining={remaining} court={bundle.court} mode={live.mode} offset={offset} showTimeout={tab !== "clock"} compact />
       </div>
 
       {final && (
@@ -621,6 +605,7 @@ export function ScorekeeperConsole({
           locked={locked}
           onGame={live.applyGame}
           push={push}
+          offset={offset}
         />
       )}
       {view}

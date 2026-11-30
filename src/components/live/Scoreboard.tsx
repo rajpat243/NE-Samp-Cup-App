@@ -3,6 +3,7 @@
 import { Card, cn } from "@/components/ui";
 import { cardStatus, periodLabel } from "@/lib/live/derive";
 import type { GameRow, TeamSide } from "@/lib/live/types";
+import { TimeoutBanner } from "./TimeoutBanner";
 import {
   foulPenalty,
   formatClock,
@@ -73,6 +74,8 @@ export function Scoreboard({
   court,
   mode,
   compact,
+  offset = 0,
+  showTimeout = true,
 }: {
   game: GameRow;
   home: TeamSide | null;
@@ -81,6 +84,10 @@ export function Scoreboard({
   court?: string | null;
   mode?: "live" | "polling";
   compact?: boolean;
+  /** Server clock offset (ms), for the shared timeout countdown. */
+  offset?: number;
+  /** The clock keeper has a larger timeout card of their own. */
+  showTimeout?: boolean;
 }) {
   const status = cardStatus(game.status);
   const showClock = !["scheduled", "review", "final"].includes(game.status);
@@ -93,6 +100,11 @@ export function Scoreboard({
           {status === "live" && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-live-soft px-2.5 py-1 text-[11px] font-bold tracking-wider text-live uppercase">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" /> Live
+            </span>
+          )}
+          {status === "review" && (
+            <span className="rounded-full bg-navy px-2.5 py-1 text-[11px] font-bold tracking-wider text-card uppercase">
+              Review
             </span>
           )}
           {status === "final" && (
@@ -155,6 +167,7 @@ export function Scoreboard({
           Final 2:00 · clock stops on fouls and out of bounds · shot clock on
         </p>
       )}
+      {showTimeout && <TimeoutBanner game={game} home={home} away={away} offset={offset} />}
     </Card>
   );
 }

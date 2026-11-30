@@ -19,7 +19,8 @@ export type DbStatus =
   | "review"
   | "final";
 
-export type UiStatus = "live" | "upcoming" | "final";
+/** "review": play is over and the keepers are confirming the final score. */
+export type UiStatus = "live" | "review" | "upcoming" | "final";
 
 export type TeamRef = { id: string; name: string } | null;
 
@@ -60,6 +61,7 @@ export type GameView = {
 export function uiStatus(s: DbStatus): UiStatus {
   if (s === "scheduled") return "upcoming";
   if (s === "final") return "final";
+  if (s === "review") return "review";
   return "live";
 }
 
@@ -144,7 +146,7 @@ export function filterGames(
   const q = query.trim().toLowerCase();
   return games.filter(
     (g) =>
-      (status === "all" || g.status === status) &&
+      (status === "all" || g.status === status || (status === "live" && g.status === "review")) &&
       (!teamId || g.home.id === teamId || g.away.id === teamId) &&
       (!q || `${g.home.name} ${g.away.name} ${g.court}`.toLowerCase().includes(q)),
   );

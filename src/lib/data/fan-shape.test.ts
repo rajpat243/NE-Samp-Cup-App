@@ -49,7 +49,7 @@ describe("game views", () => {
       phaseLabel: "Halftime",
       home: { score: 8 },
     });
-    expect(toGameView(game({ status: "review" })).status).toBe("live");
+    expect(toGameView(game({ status: "review" })).status).toBe("review");
     expect(toGameView(game({ status: "final" })).status).toBe("final");
   });
 
@@ -88,6 +88,11 @@ describe("game views", () => {
     expect(filterGames(views, { status: "live", query: "" })).toHaveLength(1);
     expect(filterGames(views, { status: "all", query: "", teamId: "B" })).toHaveLength(2);
     expect(filterGames(views, { status: "all", query: "d team" })).toHaveLength(1);
+  });
+
+  it("keeps games in score review under the Live filter", () => {
+    const views = [game({ status: "review" }), game({ status: "final" })].map(toGameView);
+    expect(filterGames(views, { status: "live", query: "" })).toHaveLength(1);
   });
 
   it("counts regular season wins and losses only", () => {

@@ -175,3 +175,23 @@ describe("shot clock", () => {
     expect(formatShot(0)).toBe("0");
   });
 });
+
+describe("timeoutLeftMs", () => {
+  it("counts down 30 seconds from the server start time", async () => {
+    const { timeoutLeftMs } = await import("./derive");
+    const start = Date.parse("2027-01-18T15:00:00Z");
+    const g = { timeout_started_at: new Date(start).toISOString() };
+    expect(timeoutLeftMs(g, start)).toBe(30_000);
+    expect(timeoutLeftMs(g, start + 12_000)).toBe(18_000);
+    expect(timeoutLeftMs(g, start + 31_000)).toBe(0);
+    expect(timeoutLeftMs({ timeout_started_at: null }, start)).toBe(0);
+  });
+});
+
+describe("cardStatus", () => {
+  it("shows review separately from live", async () => {
+    const { cardStatus } = await import("./derive");
+    expect(cardStatus("review")).toBe("review");
+    expect(cardStatus("half2")).toBe("live");
+  });
+});

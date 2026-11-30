@@ -20,12 +20,15 @@ export type GameRow = {
   away_timeouts_used: number;
   home_team_fouls: number;
   away_team_fouls: number;
+  /** Set while a timeout is running; cleared when the clock restarts or the phase changes. */
+  timeout_team_id?: string | null;
+  timeout_started_at?: string | null;
   finalized_at: string | null;
   updated_at?: string;
 };
 
 export const GAME_COLUMNS =
-  "id, phase, round, court_id, slot_start, home_team_id, away_team_id, status, period, home_score, away_score, clock_running, clock_anchor, clock_remaining_ms, home_timeouts_used, away_timeouts_used, home_team_fouls, away_team_fouls, finalized_at, updated_at";
+  "id, phase, round, court_id, slot_start, home_team_id, away_team_id, status, period, home_score, away_score, clock_running, clock_anchor, clock_remaining_ms, home_timeouts_used, away_timeouts_used, home_team_fouls, away_team_fouls, timeout_team_id, timeout_started_at, finalized_at, updated_at";
 
 export type StatKind = "pts" | "reb" | "stl" | "blk" | "pf" | "tech" | "flagrant";
 
