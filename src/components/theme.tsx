@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { saveThemePref } from "@/lib/session-actions";
 
 export type ThemePref = "light" | "dark" | "system";
 
@@ -50,8 +51,29 @@ export function useThemePref(): [ThemePref, (p: ThemePref) => void] {
     }
     apply(p);
     listeners.forEach((l) => l());
+    // Also remember it on the member's profile so it follows them to other devices.
+    saveThemePref(p).catch(() => {});
   }, []);
   return [pref, set];
+}
+
+/**
+ * After sign in on a new device: if this browser has no saved choice yet, use
+ * the one stored on the member's profile.
+ */
+export function ProfileThemeSync({ pref }: { pref: ThemePref }) {
+  useEffect(() => {
+    if (pref === "system") return;
+    try {
+      if (localStorage.getItem(THEME_STORAGE_KEY)) return;
+      localStorage.setItem(THEME_STORAGE_KEY, pref);
+    } catch {
+      return;
+    }
+    apply(pref);
+    listeners.forEach((l) => l());
+  }, [pref]);
+  return null;
 }
 
 /** Follows OS changes while the preference is "system". Mounted once in the root layout. */

@@ -12,6 +12,26 @@ export type ProfileView = {
   stats: { pts: number; reb: number; stl: number; blk: number };
 };
 
+export function toProfileView(m: {
+  firstName: string;
+  lastName: string;
+  bkmsId: string;
+  center: string;
+  role: string;
+  team: { name: string } | null;
+  stats: ProfileView["stats"];
+}): ProfileView {
+  return {
+    firstName: m.firstName,
+    lastName: m.lastName,
+    bkmsId: m.bkmsId,
+    center: m.center,
+    role: m.role,
+    team: m.team?.name ?? null,
+    stats: m.stats,
+  };
+}
+
 function StatTile({ icon, tint, value, label }: { icon: ReactNode; tint: string; value: number; label: string }) {
   return (
     <Card className="flex flex-col items-center gap-2 px-3 py-5">

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { signOut } from "@/lib/session-actions";
 import { LogoutIcon, UserIcon } from "./icons";
 
-/** Initials button that opens "View my profile" and "Log out". Log out is wired up with auth later. */
+/** Initials button that opens "View my profile" and "Log out". */
 export function AvatarMenu({ initials }: { initials: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -47,14 +48,15 @@ export function AvatarMenu({ initials }: { initials: string }) {
           >
             <UserIcon size={20} className="text-muted" /> View my profile
           </Link>
-          <Link
-            role="menuitem"
-            href="/login"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-3 border-t border-card-border px-4 py-3.5 font-semibold text-text hover:bg-chip"
-          >
-            <LogoutIcon size={20} className="text-muted" /> Log out
-          </Link>
+          <form action={signOut}>
+            <button
+              type="submit"
+              role="menuitem"
+              className="flex w-full items-center gap-3 border-t border-card-border px-4 py-3.5 text-left font-semibold text-text hover:bg-chip"
+            >
+              <LogoutIcon size={20} className="text-muted" /> Log out
+            </button>
+          </form>
         </div>
       )}
     </div>

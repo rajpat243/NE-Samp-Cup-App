@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PillTabs } from "@/components/PillTabs";
-import { ProfileCard } from "@/components/ProfileCard";
+import { ProfileCard, toProfileView } from "@/components/ProfileCard";
+import type { CurrentMember } from "@/lib/member";
 import { BookIcon, CalendarIcon, FoodIcon, HomeIcon, UserIcon } from "@/components/icons";
 import { Avatar, Card, EmptyState, SectionTitle } from "@/components/ui";
 
@@ -16,23 +17,26 @@ const TABS = [
   { value: "profile" as const, label: "Profile", icon: <UserIcon size={22} /> },
 ];
 
-// Placeholder member until sign in is wired up
-const PLACEHOLDER = {
-  firstName: "Member",
-  lastName: "",
-  bkmsId: "000000",
-  center: "Center",
-  role: "player",
-  team: null,
-  stats: { pts: 0, reb: 0, stl: 0, blk: 0 },
-};
+/** Short team badge, e.g. "Hartford Team 1" -> "HT1". */
+function teamBadge(name: string) {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((w) => (/^\d+$/.test(w) ? w : w.charAt(0)))
+      .join("")
+      .toUpperCase()
+      .slice(0, 4) || "?"
+  );
+}
 
-export function HomeDashboard() {
+export function HomeDashboard({ member }: { member: CurrentMember | null }) {
   const [tab, setTab] = useState<Tab>("team");
+  const team = member?.team ?? null;
 
   return (
     <div className="space-y-6">
-      <p className="text-center text-lg font-semibold text-navy">Jai Swaminarayan</p>
+      <p className="text-center text-lg font-semibold text-navy">{member?.greeting ?? "Jai Swaminarayan"}</p>
 
       <PillTabs tabs={TABS} value={tab} onChange={setTab} />
 
@@ -40,11 +44,13 @@ export function HomeDashboard() {
         <div className="space-y-6">
           <Card className="flex items-center gap-5 p-6">
             <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-avatar text-2xl font-extrabold text-avatar-text">
-              ?
+              {team ? teamBadge(team.name) : "?"}
             </span>
             <div className="min-w-0">
-              <p className="text-2xl leading-tight font-bold text-text">Team not assigned yet</p>
-              <p className="mt-1 text-lg text-muted">Record: 0-0</p>
+              <p className="text-2xl leading-tight font-bold text-text">{team?.name ?? "Team not assigned yet"}</p>
+              <p className="mt-1 text-lg text-muted">
+                Record: {team?.wins ?? 0}-{team?.losses ?? 0}
+              </p>
             </div>
           </Card>
 
@@ -69,7 +75,8 @@ export function HomeDashboard() {
 
       {tab === "events" && <EmptyState message="No event schedule available yet." />}
       {tab === "food" && <EmptyState message="No food menu available yet." />}
-      {tab === "profile" && <ProfileCard p={PLACEHOLDER} />}
+      {tab === "profile" &&
+        (member ? <ProfileCard p={toProfileView(member)} /> : <EmptyState message="Sign in to see your profile." />)}
     </div>
   );
 }

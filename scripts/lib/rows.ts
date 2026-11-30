@@ -1,0 +1,161 @@
+/**
+ * Pure parsing and validation for the BKMS member and team imports.
+ * No file or network access here, so it can be unit tested.
+ */
+import { MEMBER_ROLES, normalizeBkmsId, type MemberRole } from "../../src/lib/auth";
+
+export type RawRow = Record<string, unknown>;
+export type RowError = { line: number; message: string };
+
+export const MIN_PASSWORD_LENGTH = 6;
+
+/** "First Name" / "first_name" / " FIRST-NAME " -> "first_name" */
+export function normalizeHeader(h: unknown): string {
+  return String(h ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+}
+
+/** Cell values from Excel can be numbers, rich text objects, formulas or null. */
+export function cellText(v: unknown): string {
+  if (v == null) return "";
+  if (typeof v === "object") {
+    const o = v as { text?: unknown; result?: unknown; richText?: { text: string }[] };
+    if (Array.isArray(o.richText)) return o.richText.map((r) => r.text).join("").trim();
+    if (o.text != null) return String(o.text).trim();
+    if (o.result != null) return String(o.result).trim();
+  }
+  return String(v).trim();
+}
+
+export type MemberRow = {
+  line: number;
+  bkmsId: string;
+  firstName: string;
+  lastName: string;
+  center: string;
+  role: MemberRole;
+  password: string | null;
+};
+
+/**
+ * Validates member rows. `line` is the spreadsheet row number (header = 1).
+ * Staff (anyone not a player) must have their own password; players may leave
+ * it blank and get the shared player password at import time.
+ */
+export function parseMembers(rows: RawRow[]): { members: MemberRow[]; errors: RowError[] } {
+  const members: MemberRow[] = [];
+  const errors: RowError[] = [];
+  const seen = new Map<string, number>();
+
+  rows.forEach((raw, i) => {
+    const line = i + 2;
+    const get = (k: string) => cellText(raw[k]);
+    if (Object.values(raw).every((v) => cellText(v) === "")) return; // blank line
+
+    const bkmsId = normalizeBkmsId(get("bkms_id"));
+    const firstName = get("first_name");
+    const lastName = get("last_name");
+    const center = get("center");
+    const roleText = get("role").toLowerCase() || "player";
+    const password = get("password") || null;
+
+    const problems: string[] = [];
+    if (!bkmsId) problems.push("bkms_id is missing or has characters other than letters and numbers");
+    if (!firstName) problems.push("first_name is missing");
+    if (!lastName) problems.push("last_name is missing");
+    if (!MEMBER_ROLES.includes(roleText as MemberRole)) {
+      problems.push(`role "${roleText}" must be one of ${MEMBER_ROLES.join(", ")}`);
+    }
+    const role = roleText as MemberRole;
+    if (password && password.length < MIN_PASSWORD_LENGTH) {
+      problems.push(`password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+    }
+    if (!password && role !== "player" && MEMBER_ROLES.includes(role)) {
+      problems.push(`${role}s need their own password`);
+    }
+    if (bkmsId && seen.has(bkmsId)) {
+      problems.push(`bkms_id ${bkmsId} is also on row ${seen.get(bkmsId)}`);
+    }
+
+    if (problems.length) {
+      errors.push({ line, message: problems.join("; ") });
+      return;
+    }
+    seen.set(bkmsId!, line);
+    members.push({ line, bkmsId: bkmsId!, firstName, lastName, center, role, password });
+  });
+
+  return { members, errors };
+}
+
+export type TeamRow = { line: number; name: string; center: string; bkmsIds: string[] };
+
+export const PLAYER_COLUMNS = ["player1", "player2", "player3", "player4"];
+export const MIN_TEAM_SIZE = 3;
+export const MAX_TEAM_SIZE = 4;
+
+/**
+ * Validates team rows. Pass `knownBkmsIds` (members already in the database)
+ * to also reject unknown players; leave it out to check only the file itself.
+ */
+export function parseTeams(
+  rows: RawRow[],
+  knownBkmsIds?: Set<string>,
+): { teams: TeamRow[]; errors: RowError[] } {
+  const teams: TeamRow[] = [];
+  const errors: RowError[] = [];
+  const playerLine = new Map<string, number>();
+  const nameLine = new Map<string, number>();
+
+  rows.forEach((raw, i) => {
+    const line = i + 2;
+    if (Object.values(raw).every((v) => cellText(v) === "")) return;
+
+    const name = cellText(raw["team_name"]);
+    const center = cellText(raw["center"]);
+    const problems: string[] = [];
+    const ids: string[] = [];
+
+    if (!name) problems.push("team_name is missing");
+    const key = name.toLowerCase();
+    if (name && nameLine.has(key)) problems.push(`team "${name}" is also on row ${nameLine.get(key)}`);
+
+    for (const col of PLAYER_COLUMNS) {
+      const text = cellText(raw[col]);
+      if (!text) continue;
+      const id = normalizeBkmsId(text);
+      if (!id) {
+        problems.push(`${col} "${text}" is not a valid BKMS ID`);
+        continue;
+      }
+      if (ids.includes(id)) {
+        problems.push(`${id} is listed twice on this team`);
+        continue;
+      }
+      if (playerLine.has(id)) {
+        problems.push(`${id} is already on the team on row ${playerLine.get(id)}`);
+        continue;
+      }
+      if (knownBkmsIds && !knownBkmsIds.has(id)) {
+        problems.push(`${id} is not an imported member`);
+        continue;
+      }
+      ids.push(id);
+    }
+    if (ids.length < MIN_TEAM_SIZE && !problems.length) {
+      problems.push(`a team needs at least ${MIN_TEAM_SIZE} players (found ${ids.length})`);
+    }
+
+    if (problems.length) {
+      errors.push({ line, message: problems.join("; ") });
+      return;
+    }
+    nameLine.set(key, line);
+    ids.forEach((id) => playerLine.set(id, line));
+    teams.push({ line, name, center, bkmsIds: ids });
+  });
+
+  return { teams, errors };
+}

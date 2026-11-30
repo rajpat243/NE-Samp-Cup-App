@@ -1,28 +1,40 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { AppearancePicker } from "./AppearancePicker";
-import { ProfileCard } from "@/components/ProfileCard";
+import { ProfileCard, toProfileView } from "@/components/ProfileCard";
 import { LogoutIcon } from "@/components/icons";
-import { Card, PageTitle, SectionTitle } from "@/components/ui";
+import { Card, EmptyState, PageTitle, SectionTitle } from "@/components/ui";
+import { getCurrentMember } from "@/lib/member";
+import { signOut } from "@/lib/session-actions";
 
 export const metadata = { title: "Profile · NE Samp Cup" };
 
-// Placeholder until auth is wired up
-const PLACEHOLDER = {
-  firstName: "Member",
-  lastName: "",
-  bkmsId: "000000",
-  center: "Center",
-  role: "player",
-  team: "Team not assigned",
-  stats: { pts: 0, reb: 0, stl: 0, blk: 0 },
-};
+async function MemberProfile() {
+  const member = await getCurrentMember();
+  if (!member) return <EmptyState message="Sign in to see your profile." />;
+  return (
+    <>
+      <p className="text-center text-lg font-semibold text-navy">{member.greeting}</p>
+      <ProfileCard p={toProfileView(member)} />
+    </>
+  );
+}
+
+function ProfileSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Loading">
+      <div className="mx-auto h-6 w-56 animate-pulse rounded-full bg-chip" />
+      <div className="h-72 animate-pulse rounded-3xl bg-card" />
+    </div>
+  );
+}
 
 export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageTitle>Profile</PageTitle>
-      <p className="text-center text-lg font-semibold text-navy">Jai Swaminarayan</p>
-      <ProfileCard p={PLACEHOLDER} />
+      <Suspense fallback={<ProfileSkeleton />}>
+        <MemberProfile />
+      </Suspense>
 
       <div>
         <SectionTitle className="mb-4">Appearance</SectionTitle>
@@ -31,12 +43,14 @@ export default function ProfilePage() {
         </Card>
       </div>
 
-      <Link
-        href="/login"
-        className="flex w-full items-center justify-center gap-3 rounded-3xl bg-[#0b2265] py-4 text-lg font-semibold text-white"
-      >
-        <LogoutIcon size={22} /> Logout
-      </Link>
+      <form action={signOut}>
+        <button
+          type="submit"
+          className="flex w-full items-center justify-center gap-3 rounded-3xl bg-[#0b2265] py-4 text-lg font-semibold text-white"
+        >
+          <LogoutIcon size={22} /> Logout
+        </button>
+      </form>
     </div>
   );
 }

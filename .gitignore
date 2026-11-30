@@ -42,3 +42,7 @@ next-env.d.ts
 
 # local agent worktrees
 .claude/worktrees/
+
+# member and team exports contain personal data: never commit them
+*.xlsx
+data/

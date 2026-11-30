@@ -27,3 +27,47 @@ Schema lives in `supabase/migrations/` (timestamped SQL files). Never edit a mig
 - `scripts/test-db.sh` runs the migrations and permission tests against a throwaway local Postgres. CI runs it on every PR.
 - When a migration merges to `main`, the **Database migrations** workflow applies it to the production Supabase database. PRs that touch migrations get a dry run.
 - The workflow needs the repository secret `SUPABASE_DB_URL`: the **Session pooler** connection string from Supabase (Connect button on the project), with the password filled in.
+
+## Signing in
+
+Everyone signs in with their **BKMS ID** and a password. Behind the scenes Supabase Auth stores each member as `<bkms id>@members.sampcup.com`; members never see or use that address, and no email is ever sent to it.
+
+- Players share one password. Admins, scorekeepers and referees each have their own.
+- `src/proxy.ts` refreshes the session on every request, sends signed out visitors to `/login`, and only lets the right roles into `/admin`, `/scorekeeper` and `/referee`.
+- Roles live in `profiles.role`. After the first import, only an admin can change a role (in the app, through `set_member_role`).
+
+## Importing members and teams
+
+Run these on your own computer after registration closes. The spreadsheets contain personal data: keep them in `data/` (ignored by git) and never commit them.
+
+1. Get the Supabase keys (needs the Vercel CLI, logged in, project linked):
+
+   ```bash
+   vercel env pull .env.local
+   ```
+
+2. Members. Columns: `bkms_id, first_name, last_name, center, role, password`. `role` is optional (defaults to `player`). Staff must have a password; players can leave it blank and get the shared player password. See `scripts/templates/members-template.csv`.
+
+   ```bash
+   PLAYER_PASSWORD='choose-a-shared-password' npm run import:members -- data/members.xlsx --dry-run
+   ```
+
+   ```bash
+   PLAYER_PASSWORD='choose-a-shared-password' npm run import:members -- data/members.xlsx
+   ```
+
+   Running it again is safe: existing members get their name, center and role updated, and passwords are left alone. Add `--reset-passwords` to set everyone's password again from the file and `PLAYER_PASSWORD`.
+
+3. Teams. Columns: `team_name, center, player1, player2, player3, player4` (BKMS IDs, `player4` optional). See `scripts/templates/teams-template.csv`.
+
+   ```bash
+   npm run import:teams -- data/teams.xlsx --dry-run
+   ```
+
+   ```bash
+   npm run import:teams -- data/teams.xlsx
+   ```
+
+   The file is the source of truth for the teams it lists: rosters are replaced, and a player listed on a new team is moved off their old one. Teams with fewer than 3 players, unknown BKMS IDs, or a player on two teams stop the import before anything is written.
+
+Both scripts accept `.xlsx` (first sheet) or `.csv`, print a summary, and never print passwords. Make at least one row `role = admin` so someone can manage the app.
