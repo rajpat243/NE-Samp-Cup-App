@@ -5,6 +5,7 @@ import { LogoutIcon } from "@/components/icons";
 import { Card, EmptyState, PageTitle, SectionTitle } from "@/components/ui";
 import { getCurrentMember } from "@/lib/member";
 import { signOut } from "@/lib/session-actions";
+import { Greeting } from "@/components/Greeting";
 
 export const metadata = { title: "Profile · NE Samp Cup" };
 
@@ -13,7 +14,7 @@ async function MemberProfile() {
   if (!member) return <EmptyState message="Sign in to see your profile." />;
   return (
     <>
-      <p className="text-center text-lg font-semibold text-navy">{member.greeting}</p>
+      <Greeting text={member.greeting} />
       <ProfileCard p={toProfileView(member)} />
     </>
   );

@@ -7,6 +7,7 @@ import { ProfileCard, toProfileView } from "@/components/ProfileCard";
 import type { CurrentMember } from "@/lib/member";
 import { BookIcon, CalendarIcon, FoodIcon, HomeIcon, UserIcon } from "@/components/icons";
 import { Avatar, Card, EmptyState, SectionTitle } from "@/components/ui";
+import { Greeting } from "@/components/Greeting";
 
 type Tab = "team" | "events" | "food" | "profile";
 
@@ -36,7 +37,7 @@ export function HomeDashboard({ member }: { member: CurrentMember | null }) {
 
   return (
     <div className="space-y-6">
-      <p className="text-center text-lg font-semibold text-navy">{member?.greeting ?? "Jai Swaminarayan"}</p>
+      <Greeting text={member?.greeting ?? "Jai Swaminarayan"} />
 
       <PillTabs tabs={TABS} value={tab} onChange={setTab} />
 
