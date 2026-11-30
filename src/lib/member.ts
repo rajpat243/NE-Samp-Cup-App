@@ -26,8 +26,11 @@ type ProfileRow = {
   center: string;
   role: MemberRole;
   theme_pref: ThemePref;
-  team_members: { team_id: string; teams: { id: string; name: string } | null }[] | null;
+  // profile_id is unique in team_members, so PostgREST embeds a single object, not an array.
+  team_members: TeamMemberEmbed | TeamMemberEmbed[] | null;
 };
+
+type TeamMemberEmbed = { team_id: string; teams: { id: string; name: string } | null };
 
 /**
  * The signed in member with their team, record and tournament totals.
@@ -53,7 +56,8 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
     .maybeSingle<ProfileRow>();
   if (!profile) return null;
 
-  const teamRow = profile.team_members?.[0]?.teams ?? null;
+  const membership = Array.isArray(profile.team_members) ? profile.team_members[0] : profile.team_members;
+  const teamRow = membership?.teams ?? null;
 
   const [totals, games] = await Promise.all([
     supabase.from("player_totals").select("pts, reb, stl, blk").eq("player_id", userId),

@@ -42,6 +42,7 @@ async function main() {
 
   let created = 0;
   let updated = 0;
+  let unchanged = 0;
   let moved = 0;
   const moves: string[] = [];
 
@@ -57,8 +58,15 @@ async function main() {
       }
     }
 
-    if (existing) updated++;
-    else created++;
+    if (existing) {
+      const roster = [...teamOf.entries()].filter(([, team]) => team === existing.id).map(([pid]) => pid);
+      const sameRoster = roster.length === profileIds.length && profileIds.every((pid) => roster.includes(pid));
+      if (sameRoster && existing.center === t.center) {
+        unchanged++;
+        continue;
+      }
+      updated++;
+    } else created++;
     if (dryRun) continue;
 
     let teamId = existing?.id;
@@ -86,6 +94,7 @@ async function main() {
   console.log(`\n${dryRun ? "Dry run (nothing written)" : "Import finished"}: ${teams.length} teams`);
   console.log(`  ${dryRun ? "would create" : "created"}: ${created}`);
   console.log(`  ${dryRun ? "would update" : "updated"}: ${updated}`);
+  console.log(`  unchanged: ${unchanged}`);
   console.log(`  players ${dryRun ? "that would move" : "moved"} from another team: ${moved}`);
   moves.forEach((m) => console.log(`    ${m}`));
 }

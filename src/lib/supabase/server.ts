@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { supabasePublicEnv } from "./env";
 
 /**
@@ -10,6 +11,9 @@ export async function createSupabaseServer() {
   // Read cookies first so pages using this are always rendered per request,
   // even in builds where Supabase isn't configured.
   const cookieStore = await cookies();
+  // supabase-js reads Date.now() while loading the session; mark this as
+  // request time so Cache Components doesn't treat it as prerendered.
+  await connection();
   const env = supabasePublicEnv();
   if (!env) return null;
   return createServerClient(env.url, env.anonKey, {
