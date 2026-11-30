@@ -1,26 +1,141 @@
 @import "tailwindcss";
+@import "./intro.css";
 
+/* Theme tokens. Light is the default; [data-theme="dark"] is set on <html>
+   before first paint by the inline script in the root layout. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --card-border: #e8ecf2;
+  --text: #111827;
+  --muted: #6b7280;
+  --navy: #0b2265;
+  --wordmark: #0b2265;
+  --orange: #f2762e;
+  --orange-strong: #e2641a;
+  --orange-soft: #fdeee4;
+  --chip: #e6ebf3;
+  --chip-text: #4b5563;
+  --avatar: #0b2265;
+  --avatar-text: #ffffff;
+  --avatar-soft: #e3e9f3;
+  --avatar-soft-text: #0b2265;
+  --field: #ede9f3;
+  --segment: #e3e8f0;
+  --nav: #ffffff;
+  --nav-border: #e5e7eb;
+  --nav-idle: #6b7280;
+  --live: #16a34a;
+  --live-soft: #dcfce7;
+  --overlay: rgba(15, 23, 42, 0.4);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 14px rgba(16, 24, 40, 0.06);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1016;
+  --card: #161b24;
+  --card-border: #262d3a;
+  --text: #f3f4f6;
+  --muted: #9aa3b2;
+  --navy: #c9d6f2;
+  --wordmark: #ffffff;
+  --orange: #f2762e;
+  --orange-strong: #ff8a45;
+  --orange-soft: #3a2316;
+  --chip: #232a36;
+  --chip-text: #c3cad6;
+  --avatar: #93b0de;
+  --avatar-text: #ffffff;
+  --avatar-soft: #262d3a;
+  --avatar-soft-text: #93b0de;
+  --field: #1d232e;
+  --segment: #1d232e;
+  --nav: #11151c;
+  --nav-border: #232a36;
+  --nav-idle: #8b95a7;
+  --live: #4ade80;
+  --live-soft: #12301f;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-border: var(--card-border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-navy: var(--navy);
+  --color-wordmark: var(--wordmark);
+  --color-orange: var(--orange);
+  --color-orange-strong: var(--orange-strong);
+  --color-orange-soft: var(--orange-soft);
+  --color-chip: var(--chip);
+  --color-chip-text: var(--chip-text);
+  --color-avatar: var(--avatar);
+  --color-avatar-text: var(--avatar-text);
+  --color-avatar-soft: var(--avatar-soft);
+  --color-avatar-soft-text: var(--avatar-soft-text);
+  --color-field: var(--field);
+  --color-segment: var(--segment);
+  --color-nav: var(--nav);
+  --color-nav-border: var(--nav-border);
+  --color-nav-idle: var(--nav-idle);
+  --color-live: var(--live);
+  --color-live-soft: var(--live-soft);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --shadow-card: var(--shadow);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Bold italic display face for the wordmark and page titles */
+.wordmark {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  word-spacing: 0.12em;
+  color: var(--wordmark);
+  line-height: 1;
+}
+
+/* Theme toggle shows a moon in light mode and a sun in dark mode */
+.theme-icon-sun {
+  display: none;
+}
+[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .chevron {
+  transform: rotate(180deg);
 }

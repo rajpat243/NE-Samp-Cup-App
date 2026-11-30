@@ -1,15 +1,20 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo, Outfit } from "next/font/google";
+import { BasketballIntro } from "@/components/BasketballIntro";
+import { PRE_PAINT_SCRIPT, ThemeSync } from "@/components/theme";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const body = Outfit({
+  variable: "--font-body",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Heavy italic display face for the SAMP CUP wordmark and page titles
+const display = Archivo({
+  variable: "--font-display",
   subsets: ["latin"],
+  style: "italic",
+  weight: "900",
 });
 
 export const metadata: Metadata = {
@@ -17,13 +22,30 @@ export const metadata: Metadata = {
   description: "NE Samp Cup regional basketball tournament",
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f7fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1016" },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-theme="light"
+      suppressHydrationWarning
+      className={`${body.variable} ${display.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <head>
+        {/* Applies the saved theme and intro state before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT_SCRIPT }} />
+      </head>
+      <body className="min-h-full">
+        <BasketballIntro />
+        <ThemeSync />
+        {children}
+      </body>
     </html>
   );
 }
