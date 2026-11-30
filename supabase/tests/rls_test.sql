@@ -234,6 +234,15 @@ select tests.eq((select pts || '/' || reb from public.player_totals where player
 select tests.expect_fail($$select public.set_member_role('00000000-0000-0000-0000-000000000005', 'admin')$$, '42501');
 reset role;
 
+-- ---------- lone scorekeeper covers both seats ----------
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
+select tests.eq(public.is_game_official('22222222-0000-0000-0000-0000000000f1', 'clock')::text, 'true', 'lone keeper on a court can run the clock');
+select tests.eq(public.is_game_official('22222222-0000-0000-0000-0000000000f1', 'stats')::text, 'true', 'lone keeper keeps the stats seat');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+select tests.eq(public.is_game_official('22222222-0000-0000-0000-000000000001', 'clock')::text, 'false', 'with both seats filled, the stats keeper cannot run the clock');
+reset role;
+
 -- ---------- 10. signed out visitors get nothing ----------
 set role anon;
 select tests.expect_fail($$select count(*) from public.games$$, '42501');

@@ -154,3 +154,24 @@ describe("eastern time", () => {
     expect(easternToUtc("2027-07-04T09:00").toISOString()).toBe("2027-07-04T13:00:00.000Z");
   });
 });
+
+describe("crewGaps", () => {
+  it("needs at least one referee and one scorekeeper on each court in use", async () => {
+    const { crewGaps } = await import("./crew");
+    const courts = [
+      { id: 1, name: "Court 1" },
+      { id: 2, name: "Court 2" },
+      { id: 3, name: "Court 3" },
+    ];
+    const crew = [
+      { court_id: 1, duty: "ref" as const },
+      { court_id: 1, duty: "clock" as const },
+      { court_id: 2, duty: "stats" as const },
+    ];
+    expect(crewGaps(courts, crew, [1, 2, 3])).toEqual([
+      "Court 2 needs a referee.",
+      "Court 3 needs a referee and a scorekeeper.",
+    ]);
+    expect(crewGaps(courts, crew, [1])).toEqual([]);
+  });
+});

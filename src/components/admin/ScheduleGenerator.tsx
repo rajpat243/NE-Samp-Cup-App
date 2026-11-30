@@ -23,7 +23,7 @@ export function ScheduleGenerator({
   started: number;
 }) {
   const [date, setDate] = useState("2027-01-18");
-  const [time, setTime] = useState("09:00");
+  const [time, setTime] = useState("10:30");
   const [slotMinutes, setSlotMinutes] = useState(20);
   const [courtCount, setCourtCount] = useState(Math.min(6, courts.length) || 1);
   const [rest, setRest] = useState(0);

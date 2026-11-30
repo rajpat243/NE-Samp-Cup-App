@@ -1,6 +1,8 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
+import { avatarFor } from "@/lib/avatars";
 import { BasketballIcon, BoltIcon, ReboundIcon, ShieldIcon, UsersIcon } from "./icons";
-import { Avatar, Card, Chip, SectionTitle } from "./ui";
+import { Card, Chip, SectionTitle } from "./ui";
 
 export type ProfileView = {
   firstName: string;
@@ -46,7 +48,13 @@ export function ProfileCard({ p }: { p: ProfileView }) {
   return (
     <div className="space-y-6">
       <Card className="flex flex-col items-center gap-4 px-6 py-8 text-center">
-        <Avatar label={p.firstName.charAt(0)} size="lg" />
+        <Image
+          src={avatarFor(p.bkmsId, p.role)}
+          alt=""
+          width={160}
+          height={160}
+          className="h-28 w-28 rounded-full shadow-card ring-4 ring-card"
+        />
         <h2 className="text-2xl font-bold text-text">
           {p.firstName} {p.lastName}
         </h2>

@@ -1,0 +1,3 @@
+bkms_id,first_name,last_name,center,role,password,court
+000101,Test,Referee,Example Center,referee,change-me-1,
+000102,Test,Scorekeeper,Example Center,scorekeeper,change-me-2,Court 1

@@ -6,6 +6,7 @@ import {
   AdminError,
   CONTENT_KEYS,
   fullName,
+  loadCourtOfficials,
   loadCourts,
   loadGames,
   loadMembers,
@@ -16,6 +17,7 @@ import {
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { computeStandings } from "@/lib/tournament/standings";
 import { planBracket, syncBracket, type PlayoffRow } from "./_lib/bracket";
+import { crewGaps } from "./_lib/crew";
 import { toGameRows, type PreviewGame } from "./_lib/publish";
 import { easternToUtc } from "./_lib/time";
 
@@ -218,7 +220,15 @@ export async function setCourtCrew(courtId: number, crew: CourtCrew, moveFromOth
 export async function publishSchedule(preview: PreviewGame[], replace: boolean): Promise<ActionResult> {
   return run(async () => {
     const { supabase } = await requireAdmin();
-    const [courts, teams, existing] = await Promise.all([loadCourts(supabase), loadTeams(supabase), loadGames(supabase, "regular")]);
+    const [courts, teams, existing, crew] = await Promise.all([
+      loadCourts(supabase),
+      loadTeams(supabase),
+      loadGames(supabase, "regular"),
+      loadCourtOfficials(supabase),
+    ]);
+    const used = [...new Set(preview.map((g) => courts[g.court]?.id).filter((id): id is number => id !== undefined))];
+    const gaps = crewGaps(courts, crew, used);
+    if (gaps.length) fail(`Every court needs at least 1 referee and 1 scorekeeper first. ${gaps.join(" ")}`);
     if (existing.length) {
       if (!replace) fail("A schedule is already published. Use Replace schedule to overwrite it.");
       const started = existing.filter((g) => g.status !== "scheduled");
@@ -288,8 +298,10 @@ export async function scheduleRound(round: number, startLocal: string, slotMinut
   return run(async () => {
     const { supabase } = await requireAdmin();
     const start = easternToUtc(startLocal);
-    const courts = await loadCourts(supabase);
+    const [courts, crew] = await Promise.all([loadCourts(supabase), loadCourtOfficials(supabase)]);
     if (!courts.length) fail("Create courts first.");
+    const gaps = crewGaps(courts, crew, courts.map((c) => c.id));
+    if (gaps.length) fail(`Every court needs at least 1 referee and 1 scorekeeper first. ${gaps.join(" ")}`);
     const games = (await loadGames(supabase, "playoff"))
       .filter((g) => g.bracket_round === round && !(round === 1 && (!g.home_team_id || !g.away_team_id)))
       .sort((a, b) => (a.bracket_index ?? 0) - (b.bracket_index ?? 0));

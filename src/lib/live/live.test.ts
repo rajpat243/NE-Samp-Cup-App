@@ -195,3 +195,12 @@ describe("cardStatus", () => {
     expect(cardStatus("half2")).toBe("live");
   });
 });
+
+describe("avatarFor", () => {
+  it("gives each member the same picture every time and spreads players across the set", async () => {
+    const { avatarFor, PLAYER_AVATARS } = await import("../avatars");
+    expect(avatarFor("910001", "player")).toBe(avatarFor("910001", "player"));
+    const used = new Set(Array.from({ length: 50 }, (_, i) => avatarFor(String(600000 + i), "player")));
+    expect(used.size).toBe(PLAYER_AVATARS.length);
+  });
+});
