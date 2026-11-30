@@ -1,5 +1,6 @@
 import { Card, PageTitle } from "@/components/ui";
 import { loadRules } from "@/lib/rules";
+import { BackLink } from "@/components/BackLink";
 
 export const metadata = { title: "Rules · NE Samp Cup" };
 
@@ -9,6 +10,7 @@ export default function RulesPage() {
   const rules = loadRules();
   return (
     <div className="mx-auto max-w-2xl space-y-5">
+      <BackLink />
       <PageTitle>Rules</PageTitle>
       <p className="text-center text-muted">NE Samp Cup 2027 · {pretty(rules.title)}</p>
       {rules.sections.map((s) => (

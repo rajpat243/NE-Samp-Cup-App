@@ -5,7 +5,8 @@ import { useState } from "react";
 import { PillTabs } from "@/components/PillTabs";
 import { ProfileCard, toProfileView } from "@/components/ProfileCard";
 import type { CurrentMember } from "@/lib/member";
-import { BookIcon, CalendarIcon, ChevronDownIcon, FoodIcon, HomeIcon, UserIcon } from "@/components/icons";
+import { BookIcon, CalendarIcon, ChevronDownIcon, FoodIcon, HomeIcon, PinIcon, ShieldIcon, UserIcon, UsersIcon } from "@/components/icons";
+import { SignOutButton } from "@/components/SignOutButton";
 import { Avatar, Card, EmptyState, SectionTitle } from "@/components/ui";
 import { Greeting } from "@/components/Greeting";
 import { ContentText } from "@/components/fan/ContentText";
@@ -26,6 +27,18 @@ const ASSIGNMENTS: Partial<Record<CurrentMember["role"], { href: string; label: 
   referee: { href: "/referee", label: "My assignments", note: "Your courts, games and the shot clock" },
   admin: { href: "/admin", label: "Admin console", note: "Master schedule, teams, standings and announcements" },
 };
+
+/** Staff pages, by role (these used to live in the header's initials menu). */
+function staffLinks(role: CurrentMember["role"]) {
+  const links: { href: string; label: string; note: string; icon: React.ReactNode }[] = [];
+  if (role === "admin")
+    links.push({ href: "/admin", label: "Admin console", note: "Schedule, teams, standings, announcements", icon: <ShieldIcon size={20} /> });
+  if (role === "scorekeeper" || role === "admin")
+    links.push({ href: "/scorekeeper", label: "My games", note: "Score and run the clock", icon: <CalendarIcon size={20} /> });
+  if (role === "referee")
+    links.push({ href: "/referee", label: "My assignments", note: "Your courts and the shot clock", icon: <UsersIcon size={20} /> });
+  return links;
+}
 
 function LinkCard({ href, icon, title, note }: { href: string; icon: React.ReactNode; title: string; note: string }) {
   return (
@@ -138,7 +151,7 @@ export function HomeDashboard({ member, myGames, eventSchedule, foodMenu, announ
       {tab === "events" &&
         (eventSchedule.trim() ? (
           <Card className="p-6">
-            <ContentText text={eventSchedule} />
+            <ContentText text={eventSchedule} title="The Day" icon={<PinIcon size={26} />} />
           </Card>
         ) : (
           <EmptyState message="No event schedule available yet." />
@@ -147,14 +160,25 @@ export function HomeDashboard({ member, myGames, eventSchedule, foodMenu, announ
       {tab === "food" &&
         (foodMenu.trim() ? (
           <Card className="p-6">
-            <ContentText text={foodMenu} />
+            <ContentText text={foodMenu} title="Food Menu" icon={<FoodIcon size={26} />} />
           </Card>
         ) : (
           <EmptyState message="No food menu available yet." />
         ))}
 
       {tab === "profile" &&
-        (member ? <ProfileCard p={toProfileView(member)} /> : <EmptyState message="Sign in to see your profile." />)}
+        (member ? (
+          <div className="space-y-4">
+            <ProfileCard p={toProfileView(member)} />
+            {staffLinks(member.role).map((l) => (
+              <LinkCard key={l.href} href={l.href} icon={l.icon} title={l.label} note={l.note} />
+            ))}
+            <LinkCard href="/profile" icon={<UserIcon size={20} />} title="Profile and appearance" note="Your stats, light or dark mode" />
+            <SignOutButton />
+          </div>
+        ) : (
+          <EmptyState message="Sign in to see your profile." />
+        ))}
     </div>
   );
 }

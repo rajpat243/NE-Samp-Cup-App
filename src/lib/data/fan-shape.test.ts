@@ -223,3 +223,27 @@ describe("announcements", () => {
     expect(latestUndismissed(list, new Set(["new", "old"]))).toBeNull();
   });
 });
+
+describe("parseTimeline", () => {
+  it("reads leading times as stops", async () => {
+    const { parseTimeline } = await import("./fan-shape");
+    const t = parseTimeline("9:00 AM | Breakfast and check in\n12-2 PM Rolling lunch\n5:55 PM · Final on Court 1");
+    expect(t?.map((s) => [s.time, s.title])).toEqual([
+      ["9:00 AM", "Breakfast and check in"],
+      ["12-2 PM", "Rolling lunch"],
+      ["5:55 PM", "Final on Court 1"],
+    ]);
+  });
+  it("reads meal headings with trailing times and their items", async () => {
+    const { parseTimeline } = await import("./fan-shape");
+    const t = parseTimeline("## Lunch | 12:00 PM\n- Pav bhaji\n- Dal\n## Snacks | 3:00 PM\n- Samosa");
+    expect(t).toEqual([
+      { time: "12:00 PM", title: "Lunch", items: ["Pav bhaji", "Dal"] },
+      { time: "3:00 PM", title: "Snacks", items: ["Samosa"] },
+    ]);
+  });
+  it("returns null for text with no times", async () => {
+    const { parseTimeline } = await import("./fan-shape");
+    expect(parseTimeline("## Breakfast\n- Poha\n- Chai")).toBeNull();
+  });
+});

@@ -40,9 +40,26 @@ export const TrophyIcon = (p: IconProps) => (
   </Svg>
 );
 
+/** Three box bracket: two matches feeding one. */
 export const BracketIcon = (p: IconProps) => (
   <Svg {...p}>
-    <path d="M3 5h6v5H3M3 19h6v-5M9 7.5h3v9H9M12 12h4M16 9h5v6h-5" />
+    <rect x="2" y="3" width="7" height="5" rx="1" />
+    <rect x="2" y="16" width="7" height="5" rx="1" />
+    <rect x="15" y="9.5" width="7" height="5" rx="1" />
+    <path d="M9 5.5h3v13H9M12 12h3" />
+  </Svg>
+);
+
+export const ArrowLeftIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M19 12H5M11 18l-6-6 6-6" />
+  </Svg>
+);
+
+export const PinIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+    <circle cx="12" cy="9.5" r="2.5" />
   </Svg>
 );
 

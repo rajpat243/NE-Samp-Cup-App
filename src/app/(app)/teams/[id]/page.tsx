@@ -5,6 +5,7 @@ import { FanGameCard } from "@/components/fan/FanGameCard";
 import { LiveRefresher } from "@/components/fan/LiveRefresher";
 import { getTeamPage, type RosterLine } from "@/lib/data/fan";
 import { teamBadge } from "@/lib/data/fan-shape";
+import { BackLink } from "@/components/BackLink";
 
 export const metadata = { title: "Team · NE Samp Cup" };
 
@@ -115,15 +116,18 @@ async function Team({ params }: { params: Promise<{ id: string }> }) {
 
 export default function TeamPage({ params }: PageProps<"/teams/[id]">) {
   return (
-    <Suspense
-      fallback={
-        <div className="space-y-6" aria-busy="true" aria-label="Loading team">
-          <div className="h-32 animate-pulse rounded-3xl bg-card" />
-          <div className="h-64 animate-pulse rounded-3xl bg-card" />
-        </div>
-      }
-    >
-      <Team params={params} />
-    </Suspense>
+    <div className="space-y-4">
+      <BackLink fallback="/games" />
+      <Suspense
+        fallback={
+          <div className="space-y-6" aria-busy="true" aria-label="Loading team">
+            <div className="h-32 animate-pulse rounded-3xl bg-card" />
+            <div className="h-64 animate-pulse rounded-3xl bg-card" />
+          </div>
+        }
+      >
+        <Team params={params} />
+      </Suspense>
+    </div>
   );
 }
