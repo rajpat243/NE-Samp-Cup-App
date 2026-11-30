@@ -1,0 +1,220 @@
+import { describe, expect, it } from "vitest";
+import {
+  BYE,
+  bracketFromGames,
+  filterGames,
+  groupByDate,
+  latestUndismissed,
+  parseContent,
+  phaseLabel,
+  rankLeaders,
+  roundTitle,
+  shortName,
+  splitBold,
+  teamBadge,
+  teamRecord,
+  toGameView,
+  type GameRow,
+  type LeaderRow,
+} from "./fan-shape";
+
+let n = 0;
+function game(p: Omit<Partial<GameRow>, "home" | "away"> & { home?: string | null; away?: string | null }): GameRow {
+  const { home = "A", away = "B", ...rest } = p;
+  return {
+    id: `g${++n}`,
+    phase: "regular",
+    round: 1,
+    bracket_round: null,
+    bracket_index: null,
+    status: "scheduled",
+    period: 0,
+    slot_start: "2027-01-18T14:00:00Z",
+    home_score: 0,
+    away_score: 0,
+    home_team_id: home,
+    away_team_id: away,
+    court: { name: "Court 1" },
+    home: home ? { id: home, name: `${home} Team` } : null,
+    away: away ? { id: away, name: `${away} Team` } : null,
+    ...rest,
+  };
+}
+
+describe("game views", () => {
+  it("maps database status to live / upcoming / final and hides scores before tip", () => {
+    expect(toGameView(game({ status: "scheduled" }))).toMatchObject({ status: "upcoming", home: { score: null } });
+    expect(toGameView(game({ status: "halftime", home_score: 8, away_score: 6 }))).toMatchObject({
+      status: "live",
+      phaseLabel: "Halftime",
+      home: { score: 8 },
+    });
+    expect(toGameView(game({ status: "review" })).status).toBe("live");
+    expect(toGameView(game({ status: "final" })).status).toBe("final");
+  });
+
+  it("shows times and dates in Eastern time", () => {
+    const v = toGameView(game({ slot_start: "2027-01-18T14:20:00Z" }));
+    expect(v.time).toBe("9:20 AM");
+    expect(v.dateLabel).toBe("Monday, January 18");
+    expect(v.dateKey).toBe("2027-01-18");
+  });
+
+  it("labels overtimes", () => {
+    expect(phaseLabel("overtime", 3)).toBe("Overtime");
+    expect(phaseLabel("overtime", 4)).toBe("OT 2");
+    expect(phaseLabel("scheduled", 0)).toBeNull();
+  });
+
+  it("groups by day, earliest first, untimed games last", () => {
+    const groups = groupByDate(
+      [
+        game({ slot_start: "2027-01-18T16:00:00Z" }),
+        game({ slot_start: null }),
+        game({ slot_start: "2027-01-18T14:00:00Z", court: { name: "Court 2" } }),
+        game({ slot_start: "2027-01-18T14:00:00Z", court: { name: "Court 10" } }),
+      ].map(toGameView),
+    );
+    expect(groups.map((g) => g.dateKey)).toEqual(["2027-01-18", "tbd"]);
+    expect(groups[0].games.map((g) => g.court)).toEqual(["Court 2", "Court 10", "Court 1"]);
+  });
+
+  it("filters by status, team and search text", () => {
+    const views = [
+      game({ home: "A", away: "B", status: "final" }),
+      game({ home: "C", away: "D", status: "half1" }),
+      game({ home: "B", away: "C" }),
+    ].map(toGameView);
+    expect(filterGames(views, { status: "live", query: "" })).toHaveLength(1);
+    expect(filterGames(views, { status: "all", query: "", teamId: "B" })).toHaveLength(2);
+    expect(filterGames(views, { status: "all", query: "d team" })).toHaveLength(1);
+  });
+
+  it("counts regular season wins and losses only", () => {
+    const views = [
+      game({ home: "A", away: "B", status: "final", home_score: 20, away_score: 10 }),
+      game({ home: "C", away: "A", status: "final", home_score: 15, away_score: 9 }),
+      game({ home: "A", away: "D", status: "half2", home_score: 30, away_score: 2 }),
+      game({ home: "A", away: "E", status: "final", phase: "playoff", bracket_round: 1, bracket_index: 0, home_score: 30, away_score: 2 }),
+    ].map(toGameView);
+    expect(teamRecord("A", views)).toEqual({ wins: 1, losses: 1 });
+  });
+
+  it("makes team badges", () => {
+    expect(teamBadge("Hartford Team 1")).toBe("HT1");
+    expect(teamBadge("South Boston Team 12")).toBe("SBT1");
+  });
+});
+
+describe("leaderboard", () => {
+  const row = (name: string, pts: number, games = 4, extra: Partial<LeaderRow> = {}): LeaderRow => ({
+    playerId: name,
+    name,
+    teamId: "t",
+    teamName: "Team",
+    games,
+    pts,
+    reb: 0,
+    stl: 0,
+    blk: 0,
+    ...extra,
+  });
+
+  it("ranks highest first with shared ranks for ties and drops zeros", () => {
+    const ranked = rankLeaders([row("Ann", 10), row("Bo", 22), row("Cy", 10), row("Di", 0), row("Ed", 3)], "pts");
+    expect(ranked.map((r) => [r.name, r.rank])).toEqual([
+      ["Bo", 1],
+      ["Ann", 2],
+      ["Cy", 2],
+      ["Ed", 4],
+    ]);
+  });
+
+  it("breaks equal values by fewer games played", () => {
+    const ranked = rankLeaders([row("Ann", 10, 4), row("Bo", 10, 2)], "pts");
+    expect(ranked[0].name).toBe("Bo");
+  });
+
+  it("ranks other stats", () => {
+    const ranked = rankLeaders([row("Ann", 1, 4, { reb: 5 }), row("Bo", 9, 4, { reb: 7 })], "reb");
+    expect(ranked.map((r) => r.value)).toEqual([7, 5]);
+  });
+
+  it("shortens names", () => {
+    expect(shortName("Dhruv", "Patel")).toBe("Dhruv P.");
+  });
+});
+
+describe("bracket", () => {
+  it("titles rounds from the end", () => {
+    expect([1, 2, 3, 4].map((r) => roundTitle(r, 4))).toEqual(["Round 1", "Quarterfinals", "Semifinals", "Final"]);
+  });
+
+  it("builds a 4 team bracket with seeds, winners and a champion", () => {
+    const pg = (r: number, i: number, home: string, away: string, hs: number, as: number, status: GameRow["status"] = "final") =>
+      game({ phase: "playoff", bracket_round: r, bracket_index: i, home, away, home_score: hs, away_score: as, status });
+    const { rounds, champion } = bracketFromGames([
+      pg(1, 0, "S1", "S4", 20, 10),
+      pg(1, 1, "S2", "S3", 12, 18),
+      pg(2, 0, "S1", "S3", 21, 19),
+    ]);
+    expect(rounds.map((r) => r.title)).toEqual(["Semifinals", "Final"]);
+    expect(rounds[0].matches[0].top?.seed).toBe(1);
+    expect(rounds[0].matches[0].bottom?.seed).toBe(4);
+    expect(rounds[0].matches[1].winner).toBe("bottom");
+    expect(rounds[1].matches[0].bottom?.seed).toBe(3);
+    expect(champion?.name).toBe("S1 Team");
+  });
+
+  it("shows unplayed later rounds as TBD and no champion yet", () => {
+    const { rounds, champion } = bracketFromGames([
+      game({ phase: "playoff", bracket_round: 1, bracket_index: 0, home: "S1", away: "S4" }),
+      game({ phase: "playoff", bracket_round: 1, bracket_index: 1, home: "S2", away: "S3" }),
+    ]);
+    expect(rounds[1].matches[0]).toEqual({ top: null, bottom: null });
+    expect(rounds[0].matches[0].top?.score).toBeNull();
+    expect(champion).toBeNull();
+  });
+
+  it("treats a one team first round game as a bye", () => {
+    const { rounds } = bracketFromGames([
+      game({ phase: "playoff", bracket_round: 1, bracket_index: 0, home: "S1", away: null }),
+      game({ phase: "playoff", bracket_round: 1, bracket_index: 1, home: "S2", away: "S3" }),
+    ]);
+    expect(rounds[0].matches[0].bottom).toEqual(BYE);
+    expect(rounds[0].matches[0].winner).toBe("top");
+  });
+
+  it("is empty with no playoff games", () => {
+    expect(bracketFromGames([game({})]).rounds).toEqual([]);
+  });
+});
+
+describe("content text", () => {
+  it("parses headings, bullets and paragraphs", () => {
+    expect(parseContent("# Saturday\n\n- 8:00 Check in\n- 9:00 Games\nBring water\n## Lunch")).toEqual([
+      { kind: "heading", text: "Saturday" },
+      { kind: "bullets", items: ["8:00 Check in", "9:00 Games"] },
+      { kind: "para", text: "Bring water" },
+      { kind: "heading", text: "Lunch" },
+    ]);
+  });
+
+  it("splits bold runs", () => {
+    expect(splitBold("Lunch at **12:30** sharp")).toEqual([
+      { text: "Lunch at ", bold: false },
+      { text: "12:30", bold: true },
+      { text: " sharp", bold: false },
+    ]);
+  });
+});
+
+describe("announcements", () => {
+  it("picks the newest one not yet dismissed", () => {
+    const a = (id: string, createdAt: string) => ({ id, title: "", body: id, createdAt, when: "" });
+    const list = [a("old", "2027-01-18T10:00:00Z"), a("new", "2027-01-18T12:00:00Z")];
+    expect(latestUndismissed(list, new Set())?.id).toBe("new");
+    expect(latestUndismissed(list, new Set(["new"]))?.id).toBe("old");
+    expect(latestUndismissed(list, new Set(["new", "old"]))).toBeNull();
+  });
+});

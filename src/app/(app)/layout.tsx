@@ -1,6 +1,17 @@
+import { Suspense } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { BapsFooter } from "@/components/BapsFooter";
 import { BottomNav } from "@/components/Nav";
+
+/** Same footprint as the bottom nav while it waits for the URL on dynamic routes like /teams/[id]. */
+function BottomNavPlaceholder() {
+  return (
+    <div
+      aria-hidden
+      className="fixed inset-x-0 bottom-0 z-40 h-[calc(4.75rem+env(safe-area-inset-bottom))] border-t border-nav-border bg-nav lg:hidden"
+    />
+  );
+}
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,7 +22,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="pb-24 lg:pb-6">
         <BapsFooter />
       </div>
-      <BottomNav />
+      {/* The nav reads the URL (usePathname), which is request time data on dynamic routes */}
+      <Suspense fallback={<BottomNavPlaceholder />}>
+        <BottomNav />
+      </Suspense>
     </div>
   );
 }

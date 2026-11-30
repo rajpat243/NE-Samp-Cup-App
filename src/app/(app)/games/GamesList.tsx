@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import { FilterSheet } from "@/components/FilterSheet";
-import { GameCard, type GameCardProps } from "@/components/GameCard";
 import { CalendarIcon, SearchIcon } from "@/components/icons";
-import { EmptyState } from "@/components/ui";
-
-type StatusFilter = "all" | "live" | "upcoming" | "final";
+import { EmptyState, cn } from "@/components/ui";
+import { FanGameCard } from "@/components/fan/FanGameCard";
+import { filterGames, groupByDate, type GameView, type StatusFilter } from "@/lib/data/fan-shape";
 
 const STATUS_OPTIONS = [
   { value: "all" as const, label: "All Games" },
@@ -15,16 +14,12 @@ const STATUS_OPTIONS = [
   { value: "final" as const, label: "Final" },
 ];
 
-export function GamesList({ games, dateLabel }: { games: GameCardProps[]; dateLabel: string }) {
+export function GamesList({ games, myTeamId }: { games: GameView[]; myTeamId: string | null }) {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [query, setQuery] = useState("");
+  const [mine, setMine] = useState(false);
 
-  const q = query.trim().toLowerCase();
-  const shown = games.filter(
-    (g) =>
-      (status === "all" || g.status === status) &&
-      (!q || `${g.home.name} ${g.away.name} ${g.court}`.toLowerCase().includes(q)),
-  );
+  const groups = groupByDate(filterGames(games, { status, query, teamId: mine ? myTeamId : null }));
 
   return (
     <div className="space-y-5">
@@ -34,29 +29,47 @@ export function GamesList({ games, dateLabel }: { games: GameCardProps[]; dateLa
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search games..."
+          placeholder="Search teams or courts..."
+          aria-label="Search games"
           className="w-full bg-transparent text-base text-text placeholder:text-muted focus:outline-none"
         />
       </label>
 
-      <div className="grid gap-3 sm:max-w-xs">
-        <FilterSheet label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} />
+      <div className="flex flex-wrap items-stretch gap-3">
+        <div className="min-w-0 flex-1 sm:max-w-xs">
+          <FilterSheet label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} />
+        </div>
+        {myTeamId && (
+          <button
+            type="button"
+            aria-pressed={mine}
+            onClick={() => setMine((m) => !m)}
+            className={cn(
+              "rounded-3xl border-2 px-5 font-semibold transition-colors",
+              mine ? "border-orange bg-orange-soft text-orange" : "border-card-border bg-card text-text",
+            )}
+          >
+            My games
+          </button>
+        )}
       </div>
 
-      {shown.length === 0 ? (
+      {groups.length === 0 ? (
         <EmptyState
           icon={<CalendarIcon size={48} />}
           message={games.length ? "No games match these filters." : "No games scheduled yet."}
         />
       ) : (
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold text-navy">{dateLabel}</h2>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {shown.map((g) => (
-              <GameCard key={`${g.time}-${g.court}`} {...g} />
-            ))}
-          </div>
-        </section>
+        groups.map((group) => (
+          <section key={group.dateKey} className="space-y-4">
+            <h2 className="text-2xl font-bold text-navy">{group.dateLabel}</h2>
+            <div className="grid gap-4 lg:grid-cols-2">
+              {group.games.map((g) => (
+                <FanGameCard key={g.id} g={g} />
+              ))}
+            </div>
+          </section>
+        ))
       )}
     </div>
   );

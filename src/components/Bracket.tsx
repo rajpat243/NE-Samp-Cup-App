@@ -20,7 +20,7 @@ function TeamRow({ team, state, time }: { team: BracketTeam | null; state: "win"
         <p className={cn("truncate font-bold", state === "win" ? "text-orange" : state === "lose" ? "text-muted" : "text-navy")}>
           {team ? (
             <>
-              <span className="mr-1.5 text-xs font-semibold text-muted">{team.seed}</span>
+              {team.seed > 0 && <span className="mr-1.5 text-xs font-semibold text-muted">{team.seed}</span>}
               {team.name}
             </>
           ) : (
