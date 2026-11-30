@@ -16,40 +16,42 @@ function Inline({ text }: { text: string }) {
   );
 }
 
-/** Vertical line with a ring at each stop: time in the display face, then what happens. */
+/**
+ * Vertical line with a ring at each stop, laid out as two columns: a fixed
+ * width time column and a text column, so every event (and every menu item)
+ * starts at the same x position whatever the width of its time label.
+ */
 function Timeline({ stops }: { stops: NonNullable<ReturnType<typeof parseTimeline>> }) {
   return (
     <ol className="relative ml-2.5 border-l-[3px] border-orange/70 pl-6">
       {stops.map((s, i) => (
-        <li key={i} className="relative pb-6 last:pb-0">
+        <li key={i} className="relative grid grid-cols-[4.75rem_minmax(0,1fr)] gap-x-3 pb-6 last:pb-0">
           <span
             aria-hidden
             className="absolute top-1 -left-[34px] h-[18px] w-[18px] rounded-full border-[4px] border-orange bg-card"
           />
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-            {s.time && (
-              <span className="font-display text-[15px] font-black tracking-tight whitespace-nowrap text-navy uppercase">
-                {s.time}
-              </span>
-            )}
+          <span className="pt-px font-display text-[15px] leading-snug font-black tracking-tight whitespace-nowrap text-navy uppercase">
+            {s.time}
+          </span>
+          <div className="min-w-0">
             {s.title && (
-              <span className="text-base leading-snug text-text">
+              <p className="text-base leading-snug text-text">
                 <Inline text={s.title} />
-              </span>
+              </p>
+            )}
+            {s.items.length > 0 && (
+              <ul className={s.title ? "mt-2 space-y-1" : "space-y-1"}>
+                {s.items.map((item, j) => (
+                  <li key={j} className="flex gap-2.5 text-[15px] text-muted">
+                    <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />
+                    <span className="min-w-0">
+                      <Inline text={item} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
-          {s.items.length > 0 && (
-            <ul className="mt-2 space-y-1">
-              {s.items.map((item, j) => (
-                <li key={j} className="flex gap-2.5 text-[15px] text-muted">
-                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />
-                  <span>
-                    <Inline text={item} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
         </li>
       ))}
     </ol>
