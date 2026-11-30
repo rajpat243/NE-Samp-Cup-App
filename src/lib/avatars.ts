@@ -9,6 +9,8 @@ export const PLAYER_AVATARS = [
   "/avatars/player-3.webp",
   "/avatars/player-4.webp",
   "/avatars/player-5.webp",
+  "/avatars/player-6.webp",
+  "/avatars/player-7.webp",
 ];
 
 /** Picture for refs, scorekeepers and admins. Until a staff picture is added they rotate like players. */
