@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { BapsFooter } from "@/components/BapsFooter";
 import { BottomNav } from "@/components/Nav";
@@ -11,7 +12,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="pb-24 lg:pb-6">
         <BapsFooter />
       </div>
-      <BottomNav />
+      {/* The nav reads the URL; on dynamic routes (/games/[id]) that is request time data. */}
+      <Suspense fallback={null}>
+        <BottomNav />
+      </Suspense>
     </div>
   );
 }
