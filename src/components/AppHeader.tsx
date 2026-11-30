@@ -42,7 +42,10 @@ export function AppHeader() {
           </div>
         </div>
         <div className="flex justify-center">
-          <TopNav />
+          {/* reads the URL; request time data on dynamic routes */}
+          <Suspense fallback={null}>
+            <TopNav />
+          </Suspense>
         </div>
       </div>
     </header>
