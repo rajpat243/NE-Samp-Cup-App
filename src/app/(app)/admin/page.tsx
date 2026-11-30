@@ -58,6 +58,17 @@ async function Overview() {
 
   return (
     <div className="space-y-5">
+      <a href="/tv" target="_blank" rel="noopener noreferrer" className="block">
+        <Card className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-chip">
+          <div className="min-w-0">
+            <p className="font-bold text-text">TV display</p>
+            <p className="text-sm text-muted">Every live game for the venue screens. Opens in a new tab; press Full screen.</p>
+          </div>
+          <span aria-hidden className="shrink-0 text-xl text-muted">
+            ↗
+          </span>
+        </Card>
+      </a>
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Stat label="Not started" value={playable.length - live - final} />
         <Stat label="In progress" value={live} tone="live" />
