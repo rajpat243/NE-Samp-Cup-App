@@ -1,19 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { EyeIcon, EyeOffIcon } from "@/components/icons";
+import { signIn, type SignInState } from "./actions";
 
-/** Layout only. Sign in is wired to Supabase Auth in the auth PR. */
+const INITIAL: SignInState = { error: null, bkmsId: "" };
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      aria-busy={pending}
+      className="w-full rounded-2xl bg-orange py-4 text-lg font-bold text-white transition-opacity disabled:opacity-70"
+    >
+      {pending ? "Signing in…" : "Sign in"}
+    </button>
+  );
+}
+
 export function LoginForm() {
+  const [state, action] = useActionState(signIn, INITIAL);
   const [show, setShow] = useState(false);
   const field =
     "w-full rounded-2xl border border-card-border bg-card px-4 py-3.5 text-base text-text placeholder:text-muted focus:border-orange focus:outline-none";
 
   return (
-    <form className="mt-8 w-full space-y-4" onSubmit={(e) => e.preventDefault()}>
+    <form action={action} className="mt-8 w-full space-y-4" noValidate>
       <label className="block">
         <span className="mb-1.5 block text-sm font-semibold text-navy">BKMS ID</span>
-        <input name="bkmsId" inputMode="numeric" autoComplete="username" placeholder="e.g. 587269" className={field} />
+        <input
+          name="bkmsId"
+          inputMode="numeric"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          required
+          defaultValue={state.bkmsId}
+          placeholder="e.g. 587269"
+          aria-invalid={!!state.error}
+          aria-describedby={state.error ? "login-error" : undefined}
+          className={field}
+        />
       </label>
       <label className="block">
         <span className="mb-1.5 block text-sm font-semibold text-navy">Password</span>
@@ -22,7 +53,9 @@ export function LoginForm() {
             name="password"
             type={show ? "text" : "password"}
             autoComplete="current-password"
+            required
             placeholder="Password"
+            aria-invalid={!!state.error}
             className={`${field} pr-12`}
           />
           <button
@@ -36,9 +69,12 @@ export function LoginForm() {
           </button>
         </span>
       </label>
-      <button type="submit" className="w-full rounded-2xl bg-orange py-4 text-lg font-bold text-white">
-        Sign in
-      </button>
+      {state.error && (
+        <p id="login-error" role="alert" className="rounded-2xl bg-orange-soft px-4 py-3 text-sm font-semibold text-orange">
+          {state.error}
+        </p>
+      )}
+      <SubmitButton />
     </form>
   );
 }

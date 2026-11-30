@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vitest";
+import { cellText, normalizeHeader, parseMembers, parseTeams } from "./rows";
+import { bkmsEmail, gateFor, normalizeBkmsId } from "../../src/lib/auth";
+
+describe("auth helpers", () => {
+  it("normalizes BKMS IDs", () => {
+    expect(normalizeBkmsId(" 587269 ")).toBe("587269");
+    expect(normalizeBkmsId(587269)).toBe("587269");
+    expect(normalizeBkmsId("AB12")).toBe("ab12");
+    expect(normalizeBkmsId("58 7269")).toBeNull();
+    expect(normalizeBkmsId("x@y")).toBeNull();
+    expect(normalizeBkmsId("")).toBeNull();
+  });
+  it("maps a BKMS ID to the hidden sign in email", () => {
+    expect(bkmsEmail("587269")).toBe("587269@members.sampcup.com");
+    expect(() => bkmsEmail("bad id")).toThrow();
+  });
+  it("gates restricted sections by role", () => {
+    expect(gateFor("/admin")?.roles).toEqual(["admin"]);
+    expect(gateFor("/scorekeeper/games/1")?.roles).toContain("scorekeeper");
+    expect(gateFor("/referee")?.roles).toContain("admin");
+    expect(gateFor("/administrator")).toBeNull();
+    expect(gateFor("/home")).toBeNull();
+  });
+});
+
+describe("cells and headers", () => {
+  it("normalizes headers", () => {
+    expect(normalizeHeader(" First Name ")).toBe("first_name");
+    expect(normalizeHeader("BKMS-ID")).toBe("bkms_id");
+  });
+  it("reads Excel cell shapes", () => {
+    expect(cellText(587269)).toBe("587269");
+    expect(cellText({ richText: [{ text: "Raj" }, { text: "bhai" }] })).toBe("Rajbhai");
+    expect(cellText({ formula: "A1", result: 42 })).toBe("42");
+    expect(cellText(null)).toBe("");
+  });
+});
+
+describe("parseMembers", () => {
+  it("accepts players without a password and defaults the role", () => {
+    const { members, errors } = parseMembers([
+      { bkms_id: 1001, first_name: "Test", last_name: "Player", center: "Hartford" },
+    ]);
+    expect(errors).toEqual([]);
+    expect(members[0]).toMatchObject({ bkmsId: "1001", role: "player", password: null, line: 2 });
+  });
+
+  it("requires staff to have their own password", () => {
+    const { errors } = parseMembers([
+      { bkms_id: "1", first_name: "A", last_name: "B", role: "Scorekeeper" },
+      { bkms_id: "2", first_name: "A", last_name: "B", role: "admin", password: "abc" },
+    ]);
+    expect(errors.map((e) => e.line)).toEqual([2, 3]);
+    expect(errors[0].message).toMatch(/scorekeepers need their own password/);
+    expect(errors[1].message).toMatch(/at least 6/);
+  });
+
+  it("rejects bad roles, missing names and duplicate IDs; skips blank lines", () => {
+    const { members, errors } = parseMembers([
+      { bkms_id: "1", first_name: "A", last_name: "B" },
+      { bkms_id: "", first_name: "", last_name: "", center: "" },
+      { bkms_id: "1", first_name: "C", last_name: "D" },
+      { bkms_id: "3", first_name: "", last_name: "D", role: "coach" },
+    ]);
+    expect(members).toHaveLength(1);
+    expect(errors).toHaveLength(2);
+    expect(errors[0]).toMatchObject({ line: 4 });
+    expect(errors[0].message).toMatch(/also on row 2/);
+    expect(errors[1].message).toMatch(/first_name is missing/);
+    expect(errors[1].message).toMatch(/role "coach"/);
+  });
+});
+
+describe("parseTeams", () => {
+  const row = (name: string, ...players: (string | number)[]) => ({
+    team_name: name,
+    center: "Hartford",
+    ...Object.fromEntries(players.map((p, i) => [`player${i + 1}`, p])),
+  });
+
+  it("accepts 3 and 4 player teams", () => {
+    const { teams, errors } = parseTeams([row("Hartford Team 1", 1, 2, 3), row("Hartford Team 2", 4, 5, 6, 7)]);
+    expect(errors).toEqual([]);
+    expect(teams.map((t) => t.bkmsIds.length)).toEqual([3, 4]);
+  });
+
+  it("rejects small teams, a player on two teams, duplicate names and unknown members", () => {
+    const known = new Set(["1", "2", "3", "4", "5", "6"]);
+    const { teams, errors } = parseTeams(
+      [row("A", 1, 2, 3), row("B", 3, 4, 5), row("E", 4, 5, 6), row("C", 4, 5), row("D", 4, 5, 99)],
+      known,
+    );
+    expect(teams.map((t) => t.name)).toEqual(["A", "E"]);
+    const byLine = Object.fromEntries(errors.map((e) => [e.line, e.message]));
+    expect(byLine[3]).toMatch(/3 is already on the team on row 2/);
+    expect(byLine[5]).toMatch(/4 is already on the team on row 4/);
+    expect(byLine[6]).toMatch(/99 is not an imported member/);
+  });
+
+  it("flags duplicate team names case insensitively", () => {
+    const { errors } = parseTeams([row("Edison", 1, 2, 3), row("EDISON", 4, 5, 6)]);
+    expect(errors[0].message).toMatch(/also on row 2/);
+  });
+
+  it("needs at least 3 players", () => {
+    const { errors } = parseTeams([row("Tiny", 1, 2)]);
+    expect(errors[0].message).toMatch(/at least 3 players \(found 2\)/);
+  });
+});
