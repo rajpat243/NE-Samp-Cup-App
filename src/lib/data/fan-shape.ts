@@ -343,3 +343,47 @@ export type AnnouncementView = { id: string; title: string; body: string; create
 export function latestUndismissed(list: AnnouncementView[], dismissed: Set<string>): AnnouncementView | null {
   return [...list].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).find((a) => !dismissed.has(a.id)) ?? null;
 }
+
+// ---------- Timeline (event schedule, food menu) ----------
+
+export type TimelineStop = { time: string; title: string; items: string[] };
+
+const TIME = String.raw`\d{1,2}(?::\d{2})?\s*(?:AM|PM|am|pm)?(?:\s*[-–]\s*\d{1,2}(?::\d{2})?\s*(?:AM|PM|am|pm)?)?`;
+const LEADING_TIME = new RegExp(`^(${TIME})\\s*(?:[|·–-]\\s*)?(.+)$`);
+const TRAILING_TIME = new RegExp(`^(.+?)\\s*[|·–-]\\s*(${TIME})$`);
+const looksLikeTime = (t: string) => /\d/.test(t) && (/(am|pm)/i.test(t) || /:\d{2}/.test(t));
+
+/**
+ * Reads admin text as a timeline when its lines carry times:
+ *   "10:00 AM | Tip off"            -> stop at 10:00 AM
+ *   "## Lunch | 12:00 PM" + "- Dal" -> stop "Lunch" at 12:00 PM with items
+ * Returns null when no line has a time, so plain text keeps the simple layout.
+ */
+export function parseTimeline(text: string): TimelineStop[] | null {
+  const stops: TimelineStop[] = [];
+  let timed = 0;
+  for (const raw of text.replace(/\r\n?/g, "\n").split("\n")) {
+    let line = raw.trim();
+    if (!line) continue;
+    const bullet = /^[-*•]\s+(.*)$/.exec(line);
+    if (bullet) {
+      const last = stops[stops.length - 1];
+      if (last) last.items.push(bullet[1]);
+      else stops.push({ time: "", title: "", items: [bullet[1]] });
+      continue;
+    }
+    line = line.replace(/^#{1,3}\s+/, "");
+    const lead = LEADING_TIME.exec(line);
+    const trail = TRAILING_TIME.exec(line);
+    if (lead && looksLikeTime(lead[1])) {
+      stops.push({ time: lead[1].trim(), title: lead[2].trim(), items: [] });
+      timed++;
+    } else if (trail && looksLikeTime(trail[2])) {
+      stops.push({ time: trail[2].trim(), title: trail[1].trim(), items: [] });
+      timed++;
+    } else {
+      stops.push({ time: "", title: line, items: [] });
+    }
+  }
+  return timed ? stops : null;
+}

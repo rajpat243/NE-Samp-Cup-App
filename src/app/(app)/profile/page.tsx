@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { AppearancePicker } from "./AppearancePicker";
 import { ProfileCard, toProfileView } from "@/components/ProfileCard";
-import { LogoutIcon } from "@/components/icons";
+import { BackLink } from "@/components/BackLink";
+import { SignOutButton } from "@/components/SignOutButton";
 import { Card, EmptyState, PageTitle, SectionTitle } from "@/components/ui";
 import { getCurrentMember } from "@/lib/member";
-import { signOut } from "@/lib/session-actions";
 import { Greeting } from "@/components/Greeting";
 
 export const metadata = { title: "Profile · NE Samp Cup" };
@@ -32,6 +32,7 @@ function ProfileSkeleton() {
 export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
+      <BackLink />
       <PageTitle>Profile</PageTitle>
       <Suspense fallback={<ProfileSkeleton />}>
         <MemberProfile />
@@ -44,14 +45,7 @@ export default function ProfilePage() {
         </Card>
       </div>
 
-      <form action={signOut}>
-        <button
-          type="submit"
-          className="flex w-full items-center justify-center gap-3 rounded-3xl bg-[#0b2265] py-4 text-lg font-semibold text-white"
-        >
-          <LogoutIcon size={22} /> Logout
-        </button>
-      </form>
+      <SignOutButton />
     </div>
   );
 }

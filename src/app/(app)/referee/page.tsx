@@ -6,6 +6,7 @@ import { ShotClockTool } from "@/components/live/ShotClockTool";
 import { EmptyState, PageTitle, SectionTitle } from "@/components/ui";
 import { loadAssignments, loadGameBundle } from "@/lib/live/server";
 import { getCurrentMember } from "@/lib/member";
+import { BackLink } from "@/components/BackLink";
 
 export const metadata = { title: "Referee · NE Samp Cup" };
 
@@ -43,6 +44,7 @@ async function Assignments() {
 export default function RefereePage({ searchParams }: PageProps<"/referee">) {
   return (
     <div className="space-y-5">
+      <BackLink />
       <PageTitle>Referee</PageTitle>
       <Suspense fallback={null}>
         <Watch searchParams={searchParams} />
