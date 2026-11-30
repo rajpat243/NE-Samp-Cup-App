@@ -10,7 +10,9 @@
     "test": "vitest run",
     "import:members": "tsx scripts/import-members.ts",
     "import:teams": "tsx scripts/import-teams.ts",
-    "assign:courts": "tsx scripts/assign-courts.ts"
+    "assign:courts": "tsx scripts/assign-courts.ts",
+    "seed:test": "tsx scripts/seed-test-event.ts",
+    "reset:test": "tsx scripts/reset-test-event.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

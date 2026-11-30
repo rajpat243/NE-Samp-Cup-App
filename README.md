@@ -88,3 +88,29 @@ npm run assign:courts -- data/officials.xlsx --courts 6
 1 referee and 1 scorekeeper (up to 2 scorekeepers: stats, then clock). If the file can't cover every court, nothing is
 saved and the script says which courts are short. A court with one scorekeeper has them run stats and the clock.
 The file is the full crew list for Courts 1 to N. Admins can still adjust crews in Admin → Courts.
+
+## Test event
+
+Fake data for trying the app at full size. Everything is made up and safe to delete.
+
+```bash
+TEST_PLAYER_PASSWORD='TestPlayer-2027' TEST_OFFICIAL_PASSWORD='TestOfficial-2027' npm run seed:test -- --dry-run
+TEST_PLAYER_PASSWORD='TestPlayer-2027' TEST_OFFICIAL_PASSWORD='TestOfficial-2027' npm run seed:test
+```
+
+- 120 players (BKMS 770001-770120) on 30 teams of 4, named by center ("Hartford 1").
+- 24 officials (780001-780012 referees, 780013-780024 scorekeepers): 2 refs + 2 scorekeepers on each of Court 1-6.
+- A 60 game regular season from Jan 18 2027, 10:30 AM, in 20 minute slots; the first 12 games finished with box
+  scores, the next 6 live (paused, one in score review) so every screen has something to show. `--run-clocks`
+  starts those clocks and puts one game in a timeout instead.
+- Admin accounts are never touched. "Test Team A/B" are removed. Rerunning needs `--replace` (rebuilds the test
+  teams' games).
+
+Remove it all before the real import:
+
+```bash
+npm run reset:test -- --dry-run
+npm run reset:test -- --yes --include-legacy
+```
+
+`--include-legacy` also deletes the older hand made test accounts (9900xx, 9000xx, 9100xx). Admins are never deleted.
