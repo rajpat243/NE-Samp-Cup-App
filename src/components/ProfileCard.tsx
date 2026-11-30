@@ -53,7 +53,7 @@ export function ProfileCard({ p }: { p: ProfileView }) {
           alt=""
           width={160}
           height={160}
-          className="h-28 w-28 rounded-full shadow-card ring-4 ring-card"
+          className="h-28 w-28 rounded-full bg-white shadow-card ring-[5px] ring-white outline-1 outline-offset-[5px] outline-card-border outline-solid"
         />
         <h2 className="text-2xl font-bold text-text">
           {p.firstName} {p.lastName}

@@ -11,6 +11,23 @@ import { fmtDayTime } from "./_lib/time";
 
 export const metadata = { title: "Admin · NE Samp Cup" };
 
+/** Opens the venue scoreboard; shown whether or not a schedule exists yet. */
+function TvCard() {
+  return (
+    <a href="/tv" target="_blank" rel="noopener noreferrer" className="block">
+      <Card className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-chip">
+        <div className="min-w-0">
+          <p className="font-bold text-text">TV display</p>
+          <p className="text-sm text-muted">Every live game for the venue screens. Opens in a new tab; press Full screen.</p>
+        </div>
+        <span aria-hidden className="shrink-0 text-xl text-muted">
+          ↗
+        </span>
+      </Card>
+    </a>
+  );
+}
+
 async function Overview() {
   const ctx = await getAdminContext();
   if (!ctx) return <AdminsOnly />;
@@ -37,38 +54,31 @@ async function Overview() {
 
   if (!courts.length || !games.length) {
     return (
-      <Card className="space-y-3 p-6">
-        <p className="font-semibold text-text">Nothing on the grid yet.</p>
-        <ol className="list-decimal space-y-1 pl-5 text-sm text-muted">
-          <li className={courts.length ? "line-through" : ""}>Create the courts and assign each court&apos;s crew.</li>
-          <li>Check the teams (3 or 4 players each, even number of teams).</li>
-          <li>Generate and publish the schedule.</li>
-        </ol>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/courts" className={buttonCls("secondary", "sm")}>
-            Courts
-          </Link>
-          <Link href="/admin/schedule" className={buttonCls("primary", "sm")}>
-            Schedule generator
-          </Link>
-        </div>
-      </Card>
+      <div className="space-y-5">
+        <TvCard />
+        <Card className="space-y-3 p-6">
+          <p className="font-semibold text-text">Nothing on the grid yet.</p>
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-muted">
+            <li className={courts.length ? "line-through" : ""}>Create the courts and assign each court&apos;s crew.</li>
+            <li>Check the teams (3 or 4 players each, even number of teams).</li>
+            <li>Generate and publish the schedule.</li>
+          </ol>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/admin/courts" className={buttonCls("secondary", "sm")}>
+              Courts
+            </Link>
+            <Link href="/admin/schedule" className={buttonCls("primary", "sm")}>
+              Schedule generator
+            </Link>
+          </div>
+        </Card>
+      </div>
     );
   }
 
   return (
     <div className="space-y-5">
-      <a href="/tv" target="_blank" rel="noopener noreferrer" className="block">
-        <Card className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-chip">
-          <div className="min-w-0">
-            <p className="font-bold text-text">TV display</p>
-            <p className="text-sm text-muted">Every live game for the venue screens. Opens in a new tab; press Full screen.</p>
-          </div>
-          <span aria-hidden className="shrink-0 text-xl text-muted">
-            ↗
-          </span>
-        </Card>
-      </a>
+      <TvCard />
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Stat label="Not started" value={playable.length - live - final} />
         <Stat label="In progress" value={live} tone="live" />
