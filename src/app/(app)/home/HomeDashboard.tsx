@@ -5,9 +5,12 @@ import { useState } from "react";
 import { PillTabs } from "@/components/PillTabs";
 import { ProfileCard, toProfileView } from "@/components/ProfileCard";
 import type { CurrentMember } from "@/lib/member";
-import { BookIcon, CalendarIcon, FoodIcon, HomeIcon, UserIcon } from "@/components/icons";
+import { BookIcon, CalendarIcon, ChevronDownIcon, FoodIcon, HomeIcon, UserIcon } from "@/components/icons";
 import { Avatar, Card, EmptyState, SectionTitle } from "@/components/ui";
 import { Greeting } from "@/components/Greeting";
+import { ContentText } from "@/components/fan/ContentText";
+import { FanGameCard } from "@/components/fan/FanGameCard";
+import { teamBadge, type AnnouncementView, type GameView } from "@/lib/data/fan-shape";
 
 type Tab = "team" | "events" | "food" | "profile";
 
@@ -18,22 +21,41 @@ const TABS = [
   { value: "profile" as const, label: "Profile", icon: <UserIcon size={22} /> },
 ];
 
-/** Short team badge, e.g. "Hartford Team 1" -> "HT1". */
-function teamBadge(name: string) {
+const ASSIGNMENTS: Partial<Record<CurrentMember["role"], { href: string; label: string; note: string }>> = {
+  scorekeeper: { href: "/scorekeeper", label: "My scorekeeping", note: "Your courts, games and fellow officials" },
+  referee: { href: "/referee", label: "My assignments", note: "Your courts, games and the shot clock" },
+  admin: { href: "/admin", label: "Admin console", note: "Master schedule, teams, standings and announcements" },
+};
+
+function LinkCard({ href, icon, title, note }: { href: string; icon: React.ReactNode; title: string; note: string }) {
   return (
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((w) => (/^\d+$/.test(w) ? w : w.charAt(0)))
-      .join("")
-      .toUpperCase()
-      .slice(0, 4) || "?"
+    <Link href={href} className="block">
+      <Card className="flex items-center gap-4 px-5 py-4">
+        <Avatar label={icon} />
+        <div className="min-w-0 flex-1">
+          <p className="font-bold text-text">{title}</p>
+          <p className="text-sm text-muted">{note}</p>
+        </div>
+        <ChevronDownIcon className="-rotate-90 text-muted" size={20} />
+      </Card>
+    </Link>
   );
 }
 
-export function HomeDashboard({ member }: { member: CurrentMember | null }) {
+type Props = {
+  member: CurrentMember | null;
+  myGames: GameView[];
+  eventSchedule: string;
+  foodMenu: string;
+  announcements: AnnouncementView[];
+};
+
+export function HomeDashboard({ member, myGames, eventSchedule, foodMenu, announcements }: Props) {
   const [tab, setTab] = useState<Tab>("team");
   const team = member?.team ?? null;
+  const assignment = member ? ASSIGNMENTS[member.role] : undefined;
+  const upcoming = myGames.filter((g) => g.status !== "final");
+  const results = myGames.filter((g) => g.status === "final").reverse();
 
   return (
     <div className="space-y-6">
@@ -43,39 +65,94 @@ export function HomeDashboard({ member }: { member: CurrentMember | null }) {
 
       {tab === "team" && (
         <div className="space-y-6">
-          <Card className="flex items-center gap-5 p-6">
-            <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-avatar text-2xl font-extrabold text-avatar-text">
-              {team ? teamBadge(team.name) : "?"}
-            </span>
-            <div className="min-w-0">
-              <p className="text-2xl leading-tight font-bold text-text">{team?.name ?? "Team not assigned yet"}</p>
-              <p className="mt-1 text-lg text-muted">
-                Record: {team?.wins ?? 0}-{team?.losses ?? 0}
-              </p>
-            </div>
-          </Card>
+          {assignment && (
+            <LinkCard href={assignment.href} icon={<CalendarIcon size={20} />} title={assignment.label} note={assignment.note} />
+          )}
 
-          <Link href="/rules" className="block">
-            <Card className="flex items-center gap-4 px-5 py-4">
-              <Avatar label={<BookIcon size={20} />} />
-              <div className="flex-1">
-                <p className="font-bold text-text">Official rules</p>
-                <p className="text-sm text-muted">Game logistics, scoring, fouls, overtime, seeding</p>
-              </div>
+          {(team || !assignment) && (
+            <Card className="p-6">
+              {team ? (
+                <Link href={`/teams/${team.id}`} className="flex items-center gap-5">
+                  <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-avatar text-2xl font-extrabold text-avatar-text">
+                    {teamBadge(team.name)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-2xl leading-tight font-bold text-text">{team.name}</p>
+                    <p className="mt-1 text-lg text-muted">
+                      Record: {team.wins}-{team.losses}
+                    </p>
+                  </div>
+                </Link>
+              ) : (
+                <div className="flex items-center gap-5">
+                  <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-avatar text-2xl font-extrabold text-avatar-text">
+                    ?
+                  </span>
+                  <p className="text-2xl leading-tight font-bold text-text">Team not assigned yet</p>
+                </div>
+              )}
             </Card>
-          </Link>
+          )}
 
-          <div>
-            <SectionTitle className="mb-4">Schedule</SectionTitle>
-            <Card>
-              <EmptyState message="Your games will show up here once the schedule is posted." />
-            </Card>
-          </div>
+          {team && (
+            <section className="space-y-4">
+              <SectionTitle>Upcoming games</SectionTitle>
+              {upcoming.length ? (
+                upcoming.map((g) => <FanGameCard key={g.id} g={g} showDate />)
+              ) : (
+                <Card>
+                  <EmptyState message="Your games will show up here once the schedule is posted." />
+                </Card>
+              )}
+            </section>
+          )}
+
+          {results.length > 0 && (
+            <section className="space-y-4">
+              <SectionTitle>Results</SectionTitle>
+              {results.map((g) => (
+                <FanGameCard key={g.id} g={g} showDate />
+              ))}
+            </section>
+          )}
+
+          {announcements.length > 0 && (
+            <section className="space-y-4">
+              <SectionTitle>Announcements</SectionTitle>
+              {announcements.map((a) => (
+                <Card key={a.id} className="px-5 py-4">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="font-bold text-text">{a.title || "Tournament update"}</p>
+                    <p className="shrink-0 text-xs text-muted">{a.when}</p>
+                  </div>
+                  <p className="mt-1 whitespace-pre-line text-muted">{a.body}</p>
+                </Card>
+              ))}
+            </section>
+          )}
+
+          <LinkCard href="/rules" icon={<BookIcon size={20} />} title="Official rules" note="Game logistics, scoring, fouls, overtime, seeding" />
         </div>
       )}
 
-      {tab === "events" && <EmptyState message="No event schedule available yet." />}
-      {tab === "food" && <EmptyState message="No food menu available yet." />}
+      {tab === "events" &&
+        (eventSchedule.trim() ? (
+          <Card className="p-6">
+            <ContentText text={eventSchedule} />
+          </Card>
+        ) : (
+          <EmptyState message="No event schedule available yet." />
+        ))}
+
+      {tab === "food" &&
+        (foodMenu.trim() ? (
+          <Card className="p-6">
+            <ContentText text={foodMenu} />
+          </Card>
+        ) : (
+          <EmptyState message="No food menu available yet." />
+        ))}
+
       {tab === "profile" &&
         (member ? <ProfileCard p={toProfileView(member)} /> : <EmptyState message="Sign in to see your profile." />)}
     </div>

@@ -1,20 +1,57 @@
+import { Suspense } from "react";
 import { Bracket } from "@/components/Bracket";
-import { PageTitle } from "@/components/ui";
-import { DEMO_BRACKET } from "@/lib/demo";
+import { BracketIcon } from "@/components/icons";
+import { EmptyState, PageTitle } from "@/components/ui";
+import { LiveRefresher } from "@/components/fan/LiveRefresher";
+import { getBracket, listGameRows } from "@/lib/data/fan";
+import { getCurrentMember } from "@/lib/member";
 
 export const metadata = { title: "Playoffs · NE Samp Cup" };
 
+async function PlayoffBracket() {
+  const [{ revealed, rounds, champion }, member, rows] = await Promise.all([
+    getBracket(),
+    getCurrentMember(),
+    listGameRows(),
+  ]);
+  const isAdmin = member?.role === "admin";
+
+  // Members never get playoff games before the reveal (row level security), so
+  // this is the normal pre reveal state for everyone but admins.
+  if (!rounds.length || (!revealed && !isAdmin)) {
+    return (
+      <EmptyState
+        icon={<BracketIcon size={56} />}
+        message={
+          revealed
+            ? "The bracket will appear here once playoff games are set."
+            : "The playoff bracket reveal is coming soon. Top 16 teams make it!"
+        }
+      />
+    );
+  }
+
+  const live = rows.some((g) => g.phase === "playoff" && g.status !== "scheduled" && g.status !== "final");
+  return (
+    <>
+      <LiveRefresher active={live} />
+      {!revealed && (
+        <p className="rounded-2xl bg-orange-soft px-4 py-3 text-center text-sm font-semibold text-orange">
+          Admin preview. Members can&apos;t see the bracket until it&apos;s revealed.
+        </p>
+      )}
+      <Bracket rounds={rounds} champion={champion} />
+    </>
+  );
+}
+
 export default function PlayoffsPage() {
-  // No bracket data yet: show a preview so the layout can be reviewed.
-  const final = DEMO_BRACKET[DEMO_BRACKET.length - 1].matches[0];
-  const champion = final.winner ? final[final.winner] : null;
   return (
     <div className="space-y-6">
       <PageTitle>Playoff Bracket</PageTitle>
-      <p className="text-center text-sm text-muted">
-        Preview only. The real bracket appears here after the reveal.
-      </p>
-      <Bracket rounds={DEMO_BRACKET} champion={champion} />
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-card" aria-busy="true" />}>
+        <PlayoffBracket />
+      </Suspense>
     </div>
   );
 }

@@ -45,4 +45,4 @@ next-env.d.ts
 
 # member and team exports contain personal data: never commit them
 *.xlsx
-data/
+/data/

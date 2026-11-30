@@ -1,12 +1,22 @@
 import { Suspense } from "react";
 import { getCurrentMember } from "@/lib/member";
+import { getHomeExtras } from "@/lib/data/fan";
 import { HomeDashboard } from "./HomeDashboard";
+import { AnnouncementPopup } from "@/components/fan/AnnouncementPopup";
+import { LiveRefresher } from "@/components/fan/LiveRefresher";
 
 export const metadata = { title: "Home · NE Samp Cup" };
 
 async function HomeForMember() {
   const member = await getCurrentMember();
-  return <HomeDashboard member={member} />;
+  const extras = await getHomeExtras(member?.team?.id ?? null);
+  return (
+    <>
+      <LiveRefresher active={extras.myGames.some((g) => g.status === "live")} />
+      <AnnouncementPopup announcements={extras.announcements} />
+      <HomeDashboard member={member} {...extras} />
+    </>
+  );
 }
 
 function HomeSkeleton() {

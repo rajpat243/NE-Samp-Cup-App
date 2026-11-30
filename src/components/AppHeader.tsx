@@ -42,7 +42,7 @@ export function AppHeader() {
           </div>
         </div>
         <div className="flex justify-center">
-          {/* reads the URL; request time data on dynamic routes */}
+          {/* usePathname needs a boundary on dynamic routes; desktop only, so no placeholder */}
           <Suspense fallback={null}>
             <TopNav />
           </Suspense>

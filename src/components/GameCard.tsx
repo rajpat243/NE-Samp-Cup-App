@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ChevronDownIcon } from "./icons";
 import { Card, StatusBadge, type GameStatus, cn } from "./ui";
 
@@ -7,10 +8,25 @@ export type GameCardProps = {
   time: string;
   court: string;
   status: GameStatus;
-  home: { name: string; score: number | null };
-  away: { name: string; score: number | null };
+  home: { name: string; score: number | null; href?: string };
+  away: { name: string; score: number | null; href?: string };
   players?: { home: BoxScoreLine[]; away: BoxScoreLine[] };
+  /** Live phase such as "2nd half", shown beside the badge. */
+  detail?: string | null;
+  /** Adds a "Game details" row linking here. */
+  href?: string;
 };
+
+function TeamName({ team, align }: { team: { name: string; href?: string }; align: "left" | "right" }) {
+  const cls = cn("text-lg leading-tight font-bold text-navy sm:text-xl", align === "right" && "text-right");
+  return team.href ? (
+    <Link href={team.href} className={cn(cls, "underline-offset-4 hover:underline")}>
+      {team.name}
+    </Link>
+  ) : (
+    <p className={cls}>{team.name}</p>
+  );
+}
 
 function BoxScore({ team, lines }: { team: string; lines: BoxScoreLine[] }) {
   return (
@@ -47,7 +63,7 @@ function BoxScore({ team, lines }: { team: string; lines: BoxScoreLine[] }) {
 }
 
 /** Matches the reference "All Games" card: time • court, status, home, orange score, away, collapsible box score. */
-export function GameCard({ time, court, status, home, away, players }: GameCardProps) {
+export function GameCard({ time, court, status, home, away, players, detail, href }: GameCardProps) {
   const hasScore = home.score !== null && away.score !== null;
   return (
     <Card className="px-5 pt-4 pb-1 sm:px-6">
@@ -55,10 +71,13 @@ export function GameCard({ time, court, status, home, away, players }: GameCardP
         <p className="text-sm text-muted sm:text-base">
           {time} <span className="mx-1">•</span> {court}
         </p>
-        <StatusBadge status={status} />
+        <div className="flex shrink-0 items-center gap-2">
+          {detail && <span className="text-xs font-semibold text-live">{detail}</span>}
+          <StatusBadge status={status} />
+        </div>
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-4">
-        <p className="text-lg leading-tight font-bold text-navy sm:text-xl">{home.name}</p>
+        <TeamName team={home} align="left" />
         <p
           className={cn(
             "text-center text-3xl font-extrabold tabular-nums sm:text-4xl",
@@ -67,7 +86,7 @@ export function GameCard({ time, court, status, home, away, players }: GameCardP
         >
           {hasScore ? `${home.score} - ${away.score}` : "vs"}
         </p>
-        <p className="text-right text-lg leading-tight font-bold text-navy sm:text-xl">{away.name}</p>
+        <TeamName team={away} align="right" />
       </div>
       {players && (
         <details className="border-t border-card-border">
@@ -80,6 +99,15 @@ export function GameCard({ time, court, status, home, away, players }: GameCardP
             <BoxScore team={away.name} lines={players.away} />
           </div>
         </details>
+      )}
+      {href && (
+        <Link
+          href={href}
+          className="flex items-center justify-between border-t border-card-border py-3.5 font-bold text-navy"
+        >
+          {status === "live" ? "Watch live" : status === "final" ? "Box score" : "Game details"}
+          <ChevronDownIcon className="-rotate-90" size={20} />
+        </Link>
       )}
     </Card>
   );
