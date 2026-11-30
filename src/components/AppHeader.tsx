@@ -10,7 +10,7 @@ async function MemberAvatar() {
   const member = await getCurrentMember();
   return (
     <>
-      <AvatarMenu initials={member?.initials || "SC"} />
+      <AvatarMenu initials={member?.initials || "SC"} role={member?.role ?? null} />
       {member && <ProfileThemeSync pref={member.themePref} />}
     </>
   );
