@@ -34,7 +34,7 @@ jobs:
           fi
       - name: Dry run
         if: github.event_name == 'pull_request'
-        run: supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
+        run: supabase db push --remote="$SUPABASE_DB_URL" --dry-run
       - name: Apply
         if: github.event_name != 'pull_request'
-        run: supabase db push --db-url "$SUPABASE_DB_URL" --include-all
+        run: supabase db push --remote="$SUPABASE_DB_URL" --include-all --yes
