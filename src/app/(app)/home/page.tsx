@@ -12,7 +12,7 @@ async function HomeForMember() {
   const extras = await getHomeExtras(member?.team?.id ?? null);
   return (
     <>
-      <LiveRefresher active={extras.myGames.some((g) => g.status === "live")} />
+      <LiveRefresher active={extras.myGames.some((g) => g.status === "live" || g.status === "review")} />
       <AnnouncementPopup announcements={extras.announcements} />
       <HomeDashboard member={member} {...extras} />
     </>

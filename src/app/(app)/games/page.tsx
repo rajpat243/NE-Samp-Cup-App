@@ -11,7 +11,7 @@ async function Games() {
   const [games, member] = await Promise.all([listGames(), getCurrentMember()]);
   return (
     <>
-      <LiveRefresher active={games.some((g) => g.status === "live")} />
+      <LiveRefresher active={games.some((g) => g.status === "live" || g.status === "review")} />
       <GamesList games={games} myTeamId={member?.team?.id ?? null} />
     </>
   );

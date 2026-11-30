@@ -27,7 +27,7 @@ export function RefereeGameWatch({ bundle }: { bundle: GameBundle }) {
 
   return (
     <div className="space-y-3">
-      <Scoreboard game={live.game} home={bundle.home} away={bundle.away} remaining={remaining} court={bundle.court} mode={live.mode} compact />
+      <Scoreboard game={live.game} home={bundle.home} away={bundle.away} remaining={remaining} court={bundle.court} mode={live.mode} offset={offset} compact />
       {finalTwo && (
         <p role="alert" data-testid="shot-clock-prompt" className="rounded-2xl bg-orange px-4 py-3 text-center text-base font-extrabold text-white">
           2:00 left · start using the shot clock

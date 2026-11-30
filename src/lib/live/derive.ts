@@ -118,10 +118,11 @@ export function periodLabel(status: Phase, period: number): string {
   }
 }
 
-export type CardStatus = "live" | "upcoming" | "final";
+export type CardStatus = "live" | "review" | "upcoming" | "final";
 export function cardStatus(status: Phase): CardStatus {
   if (status === "final") return "final";
   if (status === "scheduled") return "upcoming";
+  if (status === "review") return "review";
   return "live";
 }
 
@@ -209,4 +210,16 @@ export function formatSlotDay(iso: string | null | undefined): string {
 
 export function officialNames(officials: Official[], duty: Duty) {
   return officials.filter((o) => o.duty === duty).map((o) => o.name);
+}
+
+/** Milliseconds left in the running timeout (0 when none), measured on the server's clock. */
+export function timeoutLeftMs(
+  game: { timeout_started_at?: string | null },
+  serverNowMs: number,
+  timeoutMs = 30_000,
+): number {
+  if (!game.timeout_started_at) return 0;
+  const started = Date.parse(game.timeout_started_at);
+  if (Number.isNaN(started)) return 0;
+  return Math.max(0, Math.min(timeoutMs, started + timeoutMs - serverNowMs));
 }

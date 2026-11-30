@@ -36,7 +36,7 @@ async function Team({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="space-y-8">
-      <LiveRefresher active={team.games.some((g) => g.status === "live")} />
+      <LiveRefresher active={team.games.some((g) => g.status === "live" || g.status === "review")} />
       <Card className="flex items-center gap-5 p-6">
         <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-avatar text-2xl font-extrabold text-avatar-text">
           {teamBadge(team.name)}
