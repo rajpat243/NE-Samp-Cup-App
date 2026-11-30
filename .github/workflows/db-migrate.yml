@@ -1,0 +1,40 @@
+name: Database migrations
+
+# Applies new files in supabase/migrations to the production Supabase database
+# after they merge to main. PRs get a dry run that lists what would be applied.
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  pull_request:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: ${{ github.event_name == 'pull_request' && 'Migration dry run' || 'Apply migrations' }}
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - name: Check secret
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Repository secret SUPABASE_DB_URL is not set (use the Supabase session pooler connection string)."
+            exit 1
+          fi
+      - name: Dry run
+        if: github.event_name == 'pull_request'
+        run: supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
+      - name: Apply
+        if: github.event_name != 'pull_request'
+        run: supabase db push --db-url "$SUPABASE_DB_URL" --include-all
