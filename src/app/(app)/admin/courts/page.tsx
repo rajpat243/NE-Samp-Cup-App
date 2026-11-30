@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { CourtsManager, type CourtView, type Official } from "@/components/admin/CourtsManager";
 import { AdminSkeleton, AdminsOnly, Section } from "@/components/admin/shared";
 import { fullName, getAdminContext, loadCourtOfficials, loadCourts, loadGames, loadMembers } from "@/lib/data/admin";
+import { crewGaps } from "../_lib/crew";
 
 export const metadata = { title: "Courts · Admin" };
 
@@ -36,12 +37,8 @@ async function Courts() {
     };
   });
 
-  const warnings: string[] = [];
-  for (const c of view) {
-    const open = Object.values(c.crew).filter((v) => !v).length;
-    if (open && c.games) warnings.push(`${c.name} has ${c.games} games but ${open} open crew spot${open === 1 ? "" : "s"}.`);
-    if (!c.crew.stats && !c.crew.clock && c.games) warnings.push(`${c.name} has no scorekeepers, so only admins can score its games.`);
-  }
+  // Rule: every court needs at least 1 referee and 1 scorekeeper before games go on it.
+  const warnings: string[] = crewGaps(courts, crew, courts.map((c) => c.id));
   for (const x of crew) {
     const m = members.find((p) => p.id === x.profile_id);
     if (!m) continue;
@@ -56,8 +53,10 @@ async function Courts() {
   return (
     <Section title="Courts and crews">
       <p className="text-sm text-muted">
-        Each court keeps the same crew all day: 2 referees, a stats keeper and a clock keeper. Someone can only be on one
-        court. Admins can score any game if a keeper is missing.
+        Each court keeps the same crew all day: up to 2 referees, a stats keeper and a clock keeper. Every court needs at
+        least 1 referee and 1 scorekeeper before a schedule can be published; a lone scorekeeper runs both stats and the
+        clock. Someone can only be on one court. Officials can also be loaded from Excel with
+        <code className="mx-1">npm run assign:courts</code>.
       </p>
       <CourtsManager courts={view} officials={officials} warnings={warnings} />
     </Section>

@@ -71,3 +71,20 @@ Run these on your own computer after registration closes. The spreadsheets conta
    The file is the source of truth for the teams it lists: rosters are replaced, and a player listed on a new team is moved off their old one. Teams with fewer than 3 players, unknown BKMS IDs, or a player on two teams stop the import before anything is written.
 
 Both scripts accept `.xlsx` (first sheet) or `.csv`, print a summary, and never print passwords. Make at least one row `role = admin` so someone can manage the app.
+
+## Importing referees and scorekeepers
+
+One Excel or CSV file, two commands. Columns: `bkms_id, first_name, last_name, center, role, password, court`.
+`role` is `referee` or `scorekeeper`; every official needs their own `password`. `court` is optional (`3` or `Court 3`).
+
+```bash
+npm run import:members -- data/officials.xlsx --dry-run
+npm run import:members -- data/officials.xlsx
+npm run assign:courts -- data/officials.xlsx --courts 6 --dry-run
+npm run assign:courts -- data/officials.xlsx --courts 6
+```
+
+`assign:courts` keeps any court you filled in and spreads everyone else evenly. Rule: every court needs at least
+1 referee and 1 scorekeeper (up to 2 scorekeepers: stats, then clock). If the file can't cover every court, nothing is
+saved and the script says which courts are short. A court with one scorekeeper has them run stats and the clock.
+The file is the full crew list for Courts 1 to N. Admins can still adjust crews in Admin → Courts.

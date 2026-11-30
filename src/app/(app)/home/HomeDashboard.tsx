@@ -129,6 +129,8 @@ export function HomeDashboard({ member, myGames, eventSchedule, foodMenu, announ
             </section>
           )}
 
+          <LinkCard href="/rules" icon={<BookIcon size={20} />} title="Official rules" note="Game logistics, scoring, fouls, overtime, seeding" />
+
           {announcements.length > 0 && (
             <section className="space-y-4">
               <SectionTitle>Announcements</SectionTitle>
@@ -144,7 +146,6 @@ export function HomeDashboard({ member, myGames, eventSchedule, foodMenu, announ
             </section>
           )}
 
-          <LinkCard href="/rules" icon={<BookIcon size={20} />} title="Official rules" note="Game logistics, scoring, fouls, overtime, seeding" />
         </div>
       )}
 
@@ -173,7 +174,6 @@ export function HomeDashboard({ member, myGames, eventSchedule, foodMenu, announ
             {staffLinks(member.role).map((l) => (
               <LinkCard key={l.href} href={l.href} icon={l.icon} title={l.label} note={l.note} />
             ))}
-            <LinkCard href="/profile" icon={<UserIcon size={20} />} title="Profile and appearance" note="Your stats, light or dark mode" />
             <SignOutButton />
           </div>
         ) : (
