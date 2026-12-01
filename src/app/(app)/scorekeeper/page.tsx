@@ -5,8 +5,6 @@ import { loadAssignments } from "@/lib/live/server";
 import { getCurrentMember } from "@/lib/member";
 import { BackLink } from "@/components/BackLink";
 
-export const metadata = { title: "Scorekeeper · NE Samp Cup" };
-
 async function Assignments() {
   const member = await getCurrentMember();
   if (!member) return <EmptyState message="Sign in to see your games." />;

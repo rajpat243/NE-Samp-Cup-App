@@ -9,8 +9,6 @@ import { getAdminContext, loadCourts, loadGames, loadTeams } from "@/lib/data/ad
 import { anyLive, buildGrid, toneOf, type GridGame } from "./_lib/grid";
 import { fmtDayTime } from "./_lib/time";
 
-export const metadata = { title: "Admin · NE Samp Cup" };
-
 async function Overview() {
   const ctx = await getAdminContext();
   if (!ctx) return <AdminsOnly />;

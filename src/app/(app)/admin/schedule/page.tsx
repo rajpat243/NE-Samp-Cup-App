@@ -3,8 +3,6 @@ import { ScheduleGenerator } from "@/components/admin/ScheduleGenerator";
 import { AdminSkeleton, AdminsOnly, Section } from "@/components/admin/shared";
 import { getAdminContext, loadCourts, loadGames, loadMembers, loadTeams } from "@/lib/data/admin";
 
-export const metadata = { title: "Schedule · Admin" };
-
 async function Schedule() {
   const ctx = await getAdminContext();
   if (!ctx) return <AdminsOnly />;

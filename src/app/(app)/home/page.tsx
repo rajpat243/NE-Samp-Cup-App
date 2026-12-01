@@ -4,8 +4,6 @@ import { getHomeExtras } from "@/lib/data/fan";
 import { HomeDashboard } from "./HomeDashboard";
 import { AnnouncementPopup } from "@/components/fan/AnnouncementPopup";
 
-export const metadata = { title: "Home · NE Samp Cup" };
-
 async function HomeForMember() {
   const member = await getCurrentMember();
   const extras = await getHomeExtras(member?.team?.id ?? null);

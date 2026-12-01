@@ -4,8 +4,6 @@ import { PageTitle } from "@/components/ui";
 import { listGames } from "@/lib/data/fan";
 import { getCurrentMember } from "@/lib/member";
 
-export const metadata = { title: "Games · NE Samp Cup" };
-
 /** Admins only: opens the venue scoreboard (/tv) in a new tab for the TV laptop. */
 function TvDisplayLink() {
   return (

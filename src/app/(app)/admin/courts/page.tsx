@@ -4,8 +4,6 @@ import { AdminSkeleton, AdminsOnly, Section } from "@/components/admin/shared";
 import { fullName, getAdminContext, loadCourtOfficials, loadCourts, loadGames, loadMembers } from "@/lib/data/admin";
 import { crewGaps } from "../_lib/crew";
 
-export const metadata = { title: "Courts · Admin" };
-
 async function Courts() {
   const ctx = await getAdminContext();
   if (!ctx) return <AdminsOnly />;

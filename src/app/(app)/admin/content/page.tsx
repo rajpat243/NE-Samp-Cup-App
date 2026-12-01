@@ -3,8 +3,6 @@ import { ContentEditor } from "@/components/admin/ContentEditor";
 import { AdminSkeleton, AdminsOnly, Section } from "@/components/admin/shared";
 import { getAdminContext, loadContent } from "@/lib/data/admin";
 
-export const metadata = { title: "Content · Admin" };
-
 async function Content() {
   const ctx = await getAdminContext();
   if (!ctx) return <AdminsOnly />;

@@ -3,8 +3,6 @@ import { AnnouncementComposer } from "@/components/admin/AnnouncementComposer";
 import { AdminSkeleton, AdminsOnly, Section } from "@/components/admin/shared";
 import { fullName, getAdminContext, loadAnnouncements, loadMembers } from "@/lib/data/admin";
 
-export const metadata = { title: "Announcements · Admin" };
-
 async function Announcements() {
   const ctx = await getAdminContext();
   if (!ctx) return <AdminsOnly />;

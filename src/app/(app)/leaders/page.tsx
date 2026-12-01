@@ -3,8 +3,6 @@ import { Leaderboard } from "./Leaderboard";
 import { PageTitle } from "@/components/ui";
 import { listLeaderRows } from "@/lib/data/fan";
 
-export const metadata = { title: "Leaders · NE Samp Cup" };
-
 async function Board() {
   return <Leaderboard rows={await listLeaderRows()} />;
 }
