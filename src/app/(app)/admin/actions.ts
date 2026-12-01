@@ -298,10 +298,13 @@ export async function scheduleRound(round: number, startLocal: string, slotMinut
   return run(async () => {
     const { supabase } = await requireAdmin();
     const start = easternToUtc(startLocal);
-    const [courts, crew] = await Promise.all([loadCourts(supabase), loadCourtOfficials(supabase)]);
-    if (!courts.length) fail("Create courts first.");
-    const gaps = crewGaps(courts, crew, courts.map((c) => c.id));
-    if (gaps.length) fail(`Every court needs at least 1 referee and 1 scorekeeper first. ${gaps.join(" ")}`);
+    const [allCourts, crew] = await Promise.all([loadCourts(supabase), loadCourtOfficials(supabase)]);
+    if (!allCourts.length) fail("Create courts first.");
+    // Playoff games only go on courts that have at least 1 referee and 1 scorekeeper;
+    // a spare court without a crew is skipped instead of blocking the round.
+    const courts = allCourts.filter((c) => crewGaps(allCourts, crew, [c.id]).length === 0);
+    if (!courts.length) fail("No court has at least 1 referee and 1 scorekeeper yet. Assign crews in Courts first.");
+    const skipped = allCourts.length - courts.length;
     const games = (await loadGames(supabase, "playoff"))
       .filter((g) => g.bracket_round === round && !(round === 1 && (!g.home_team_id || !g.away_team_id)))
       .sort((a, b) => (a.bracket_index ?? 0) - (b.bracket_index ?? 0));
@@ -314,7 +317,8 @@ export async function scheduleRound(round: number, startLocal: string, slotMinut
         "Could not schedule the round",
       );
     }
-    return `Scheduled ${games.length} game${games.length === 1 ? "" : "s"}.`;
+    const note = skipped ? ` Skipped ${skipped} court${skipped === 1 ? "" : "s"} without a full crew.` : "";
+    return `Scheduled ${games.length} game${games.length === 1 ? "" : "s"} on ${Math.min(courts.length, games.length)} court${Math.min(courts.length, games.length) === 1 ? "" : "s"}.${note}`;
   });
 }
 

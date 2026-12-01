@@ -3,9 +3,14 @@
 import { redirect } from "next/navigation";
 import { bkmsEmail, normalizeBkmsId } from "@/lib/auth";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { signInErrorMessage } from "@/lib/signin-errors";
 
 export type SignInState = { error: string | null; bkmsId: string };
 
+/**
+ * Server sign-in. Only used when the browser can't reach Supabase directly
+ * (LoginForm signs in from the phone first, so the rate limit counts per phone).
+ */
 export async function signIn(_prev: SignInState, formData: FormData): Promise<SignInState> {
   const rawId = String(formData.get("bkmsId") ?? "");
   const password = String(formData.get("password") ?? "");
@@ -19,18 +24,7 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
 
   try {
     const { error } = await supabase.auth.signInWithPassword({ email: bkmsEmail(id), password });
-    if (error) {
-      const wrongCredentials = error.status === 400 || /invalid login credentials/i.test(error.message);
-      const unreachable = !error.status || error.name === "AuthRetryableFetchError";
-      return {
-        error: wrongCredentials
-          ? "BKMS ID or password is incorrect."
-          : unreachable
-            ? "Couldn't reach the server. Check your connection and try again."
-            : "Couldn't sign you in right now. Please try again.",
-        bkmsId: rawId,
-      };
-    }
+    if (error) return { error: signInErrorMessage(error), bkmsId: rawId };
   } catch {
     return { error: "Couldn't reach the server. Check your connection and try again.", bkmsId: rawId };
   }

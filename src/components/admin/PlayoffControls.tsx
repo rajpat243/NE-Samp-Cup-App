@@ -93,7 +93,7 @@ export function PlayoffControls({
             <input type="datetime-local" value={when} step={300} onChange={(e) => setWhen(e.target.value)} className={inputCls} />
           </Field>
         </div>
-        <p className="text-xs text-muted">Games go on Court 1, 2, 3… in bracket order, 20 minutes per slot. Started games aren&apos;t moved.</p>
+        <p className="text-xs text-muted">Games go on the courts that have a crew (Court 1, 2, 3…) in bracket order, 20 minutes per slot. Started games aren&apos;t moved.</p>
         <ActionButton action={() => scheduleRound(round, when)}>Schedule round</ActionButton>
       </Card>
 
