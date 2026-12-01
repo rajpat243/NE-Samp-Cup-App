@@ -28,6 +28,7 @@ describe("cells and headers", () => {
   it("normalizes headers", () => {
     expect(normalizeHeader(" First Name ")).toBe("first_name");
     expect(normalizeHeader("BKMS-ID")).toBe("bkms_id");
+    expect(normalizeHeader("Player 1 (BKMS ID)")).toBe("player_1_bkms_id");
   });
   it("reads Excel cell shapes", () => {
     expect(cellText(587269)).toBe("587269");
@@ -131,5 +132,25 @@ describe("parseTeams team numbers", () => {
     expect(msgs).toMatch(/team_number is missing/);
     expect(msgs).toMatch(/must be a whole number/);
     expect(msgs).toMatch(/team number 5 is also on row/);
+  });
+});
+
+describe("parseTeams with player names in the sheet", () => {
+  it("matches players by BKMS ID and ignores name columns", () => {
+    const { teams, errors } = parseTeams([
+      {
+        team_number: 1,
+        team_name: "Hartford Hawks",
+        center: "Hartford",
+        player_1_name: "Raj Patel",
+        player_1_bkms_id: 101,
+        player_2_name: "Dev Shah",
+        player_2_bkms_id: 102,
+        player3_name: "Amit Patel",
+        player3: 103,
+      },
+    ]);
+    expect(errors).toEqual([]);
+    expect(teams[0].bkmsIds).toEqual(["101", "102", "103"]);
   });
 });

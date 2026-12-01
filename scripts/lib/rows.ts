@@ -9,12 +9,13 @@ export type RowError = { line: number; message: string };
 
 export const MIN_PASSWORD_LENGTH = 6;
 
-/** "First Name" / "first_name" / " FIRST-NAME " -> "first_name" */
+/** "First Name" / "first_name" / " FIRST-NAME " / "Player 1 (BKMS ID)" -> snake case */
 export function normalizeHeader(h: unknown): string {
   return String(h ?? "")
     .trim()
     .toLowerCase()
-    .replace(/[\s-]+/g, "_");
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
 }
 
 /** Cell values from Excel can be numbers, rich text objects, formulas or null. */
@@ -94,6 +95,23 @@ export function parseMembers(rows: RawRow[]): { members: MemberRow[]; errors: Ro
 export type TeamRow = { line: number; number: number; name: string; center: string; bkmsIds: string[] };
 
 export const PLAYER_COLUMNS = ["player1", "player2", "player3", "player4"];
+
+/**
+ * Header spellings accepted for player N's BKMS ID. Sheets often carry the
+ * player's name too ("Player 1 Name"); those columns are ignored, because
+ * players are matched only by BKMS ID.
+ */
+function playerIdHeaders(n: number): string[] {
+  return [`player${n}`, `player_${n}`].flatMap((p) => [p, `${p}_bkms_id`, `${p}_bkms`, `${p}_id`]);
+}
+
+function playerCell(raw: RawRow, n: number): string {
+  for (const h of playerIdHeaders(n)) {
+    const text = cellText(raw[h]);
+    if (text) return text;
+  }
+  return "";
+}
 export const MIN_TEAM_SIZE = 3;
 export const MAX_TEAM_SIZE = 4;
 
@@ -129,8 +147,8 @@ export function parseTeams(
     const key = name.toLowerCase();
     if (name && nameLine.has(key)) problems.push(`team "${name}" is also on row ${nameLine.get(key)}`);
 
-    for (const col of PLAYER_COLUMNS) {
-      const text = cellText(raw[col]);
+    for (const [i, col] of PLAYER_COLUMNS.entries()) {
+      const text = playerCell(raw, i + 1);
       if (!text) continue;
       const id = normalizeBkmsId(text);
       if (!id) {
