@@ -50,7 +50,7 @@ function TeamHeader({ t }: { t: TeamView }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Avatar label={teamAbbr(t.name)} tone="solid" />
         <div className="min-w-0 flex-1 basis-32">
-          <p className="truncate font-bold text-text">
+          <p className="font-bold break-words text-text">
             {t.number != null && <span className="mr-1.5 text-muted">#{t.number}</span>}
             {t.name}
           </p>

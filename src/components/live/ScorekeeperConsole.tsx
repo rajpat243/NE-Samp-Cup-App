@@ -198,7 +198,7 @@ function StatsPanel({
               }}
               testId={`team-${t.id}`}
             >
-              <span className="line-clamp-1">{t.name}</span>
+              <span className="break-words">{t.name}</span>
             </BigButton>
           ) : null,
         )}
@@ -389,7 +389,7 @@ function ClockPanel({
             const penalty = foulPenalty(game.status, oppFouls, remaining);
             return (
               <Card key={t.id} className="space-y-2 px-3 py-3">
-                <p className="line-clamp-1 text-sm font-bold text-navy">{t.name}</p>
+                <p className="text-sm font-bold break-words text-navy">{t.name}</p>
                 <BigButton
                   tone="neutral"
                   testId={`timeout-${t.id}`}

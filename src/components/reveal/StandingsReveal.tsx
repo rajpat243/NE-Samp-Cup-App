@@ -202,6 +202,7 @@ function PodiumStep({ seed, team, shown }: { seed: 1 | 2 | 3; team: RevealTeam; 
               text={team.name}
               maxVh={seed === 1 ? 4.4 : 3.4}
               minPx={12}
+              wrap
               className="wordmark"
               style={{ color: "#fff", lineHeight: 1.15, textShadow: `0 0 2.5vh ${medal.ring}66` }}
             />
@@ -239,19 +240,22 @@ function PodiumStep({ seed, team, shown }: { seed: 1 | 2 | 3; team: RevealTeam; 
 }
 
 /**
- * One line of text that shrinks its font until it fits the available width,
- * so long team names never wrap or get cut off.
+ * Text that shrinks its font until it fits the available width, so long team
+ * names never overlap or get cut off. By default it stays on one line; with
+ * `wrap` it may break between words (never inside one), stacking the words.
  */
 function FitText({
   text,
   maxVh,
   minPx,
+  wrap = false,
   className,
   style,
 }: {
   text: string;
   maxVh: number;
   minPx: number;
+  wrap?: boolean;
   className?: string;
   style?: CSSProperties;
 }) {
@@ -276,13 +280,21 @@ function FitText({
       ro.disconnect();
       window.removeEventListener("resize", fit);
     };
-  }, [text, maxVh, minPx]);
+  }, [text, maxVh, minPx, wrap]);
   return (
     <p
       ref={ref}
       className={className}
       // A little right padding so the slanted last letter of an italic name isn't clipped.
-      style={{ width: "100%", whiteSpace: "nowrap", overflow: "hidden", paddingInline: "0.15em", ...style }}
+      style={{
+        width: "100%",
+        whiteSpace: wrap ? "normal" : "nowrap",
+        overflowWrap: "normal",
+        wordBreak: "normal",
+        overflow: "hidden",
+        paddingInline: "0.15em",
+        ...style,
+      }}
     >
       {text}
     </p>

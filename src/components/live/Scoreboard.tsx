@@ -46,7 +46,7 @@ function TeamColumn({
       <span className="grid h-11 w-11 place-items-center rounded-full bg-avatar-soft text-xs font-extrabold text-avatar-soft-text">
         {team ? teamBadge(team.name) : "?"}
       </span>
-      <p className="line-clamp-2 text-base leading-tight font-bold text-navy sm:text-lg">{team?.name ?? "TBD"}</p>
+      <p className="w-full text-base leading-tight font-bold break-words text-navy sm:text-lg">{team?.name ?? "TBD"}</p>
       <p className="text-5xl leading-none font-extrabold text-orange tabular-nums sm:text-6xl" aria-label={`${team?.name ?? "Team"} score`}>
         {score}
       </p>

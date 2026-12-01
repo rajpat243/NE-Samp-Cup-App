@@ -184,7 +184,7 @@ export function ScheduleGenerator({
                     .map((g) => (
                       <div key={`${g.court}-${g.homeTeamId}`} className="flex items-center gap-2 rounded-xl bg-chip px-3 py-2 text-sm">
                         <span className="w-16 shrink-0 text-xs font-semibold text-muted">{courts[g.court]?.name}</span>
-                        <span className="min-w-0 truncate font-semibold text-text" title={`${teamName.get(g.homeTeamId)} vs ${teamName.get(g.awayTeamId)}`}>
+                        <span className="min-w-0 font-semibold break-words text-text" title={`${teamName.get(g.homeTeamId)} vs ${teamName.get(g.awayTeamId)}`}>
                           <span className="sm:hidden">
                             {teamAbbr(teamName.get(g.homeTeamId))} vs {teamAbbr(teamName.get(g.awayTeamId))}
                           </span>

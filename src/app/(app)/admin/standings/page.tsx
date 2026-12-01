@@ -69,7 +69,7 @@ async function Standings() {
                       <div className="flex items-center gap-2">
                         <Avatar label={teamAbbr(name.get(r.teamId))} size="sm" />
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-text">{name.get(r.teamId)}</p>
+                          <p className="leading-tight font-semibold break-words text-text">{name.get(r.teamId)}</p>
                           <p className="text-xs text-muted">
                             {center.get(r.teamId)}
                             {r.unresolvedTie && <span className="ml-1 font-semibold text-orange">· tie not broken</span>}
