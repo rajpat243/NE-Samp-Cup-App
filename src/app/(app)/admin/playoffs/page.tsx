@@ -10,8 +10,6 @@ import { computeStandings } from "@/lib/tournament/standings";
 import { isBye, roundName, rowWinner, syncBracket } from "../_lib/bracket";
 import { fmtTime } from "../_lib/time";
 
-export const metadata = { title: "Playoffs · Admin" };
-
 function MatchCard({
   g,
   name,

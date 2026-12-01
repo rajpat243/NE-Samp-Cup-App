@@ -19,8 +19,6 @@ import { reopenGame, voidStat } from "../actions";
 import { toneOf } from "../_lib/grid";
 import { fmtDayTime, TOURNAMENT_TZ } from "../_lib/time";
 
-export const metadata = { title: "Game · Admin" };
-
 const KIND_LABEL: Record<string, string> = {
   pts: "pts",
   reb: "Rebound",

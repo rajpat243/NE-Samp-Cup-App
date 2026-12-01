@@ -3,8 +3,6 @@ import { LoginForm } from "./LoginForm";
 import { BapsFooter } from "@/components/BapsFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-export const metadata = { title: "Sign in · NE Samp Cup" };
-
 export default function LoginPage() {
   return (
     <div className="flex min-h-dvh flex-col">

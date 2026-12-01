@@ -6,8 +6,6 @@ import { LiveRefresher } from "@/components/fan/LiveRefresher";
 import { getBracket, listGameRows } from "@/lib/data/fan";
 import { getCurrentMember } from "@/lib/member";
 
-export const metadata = { title: "Playoffs · NE Samp Cup" };
-
 async function PlayoffBracket() {
   const [{ revealed, rounds, champion }, member, rows] = await Promise.all([
     getBracket(),

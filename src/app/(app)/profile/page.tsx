@@ -7,8 +7,6 @@ import { Card, EmptyState, PageTitle, SectionTitle } from "@/components/ui";
 import { getCurrentMember } from "@/lib/member";
 import { Greeting } from "@/components/Greeting";
 
-export const metadata = { title: "Profile · NE Samp Cup" };
-
 async function MemberProfile() {
   const member = await getCurrentMember();
   if (!member) return <EmptyState message="Sign in to see your profile." />;

@@ -4,8 +4,6 @@ import { Avatar, Card, cn, EmptyState } from "@/components/ui";
 import { getAdminContext, loadGames, loadTeams } from "@/lib/data/admin";
 import { computeStandings } from "@/lib/tournament/standings";
 
-export const metadata = { title: "Standings · Admin" };
-
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
 async function Standings() {

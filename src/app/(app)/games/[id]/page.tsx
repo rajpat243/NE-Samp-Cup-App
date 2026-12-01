@@ -4,8 +4,6 @@ import { EmptyState, PageTitle } from "@/components/ui";
 import { loadGameBundle } from "@/lib/live/server";
 import { BackLink } from "@/components/BackLink";
 
-export const metadata = { title: "Game · NE Samp Cup" };
-
 async function Game({ id }: { id: string }) {
   const bundle = await loadGameBundle(id);
   if (!bundle) return <EmptyState message="This game isn't available." />;

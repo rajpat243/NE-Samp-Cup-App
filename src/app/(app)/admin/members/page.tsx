@@ -3,8 +3,6 @@ import { MembersManager } from "@/components/admin/MembersManager";
 import { AdminSkeleton, AdminsOnly, Section } from "@/components/admin/shared";
 import { fullName, getAdminContext, loadMembers, loadTeams } from "@/lib/data/admin";
 
-export const metadata = { title: "Members · Admin" };
-
 async function Members() {
   const ctx = await getAdminContext();
   if (!ctx) return <AdminsOnly />;

@@ -2,8 +2,6 @@ import { Card, PageTitle } from "@/components/ui";
 import { loadRules } from "@/lib/rules";
 import { BackLink } from "@/components/BackLink";
 
-export const metadata = { title: "Rules · NE Samp Cup" };
-
 const pretty = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 export default function RulesPage() {

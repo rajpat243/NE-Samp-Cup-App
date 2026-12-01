@@ -5,8 +5,6 @@ import { EmptyState } from "@/components/ui";
 import { loadGameBundle } from "@/lib/live/server";
 import { getCurrentMember } from "@/lib/member";
 
-export const metadata = { title: "Scoring console · NE Samp Cup" };
-
 async function Console({ gameId }: { gameId: string }) {
   const [member, bundle] = await Promise.all([getCurrentMember(), loadGameBundle(gameId)]);
   if (!member) return <EmptyState message="Sign in to keep score." />;

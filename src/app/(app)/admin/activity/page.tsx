@@ -5,8 +5,6 @@ import { Card, EmptyState } from "@/components/ui";
 import { fullName, getAdminContext, loadActivity, loadGames, loadMembers, loadTeams } from "@/lib/data/admin";
 import { fmtDayTime } from "../_lib/time";
 
-export const metadata = { title: "Activity · Admin" };
-
 const ACTION_LABEL: Record<string, string> = {
   game_started: "started the game",
   game_ended: "ended play, sent to review",

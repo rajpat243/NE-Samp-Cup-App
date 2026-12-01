@@ -3,8 +3,6 @@ import { CleanupTool } from "@/components/admin/CleanupTool";
 import { AdminSkeleton, AdminsOnly, Section } from "@/components/admin/shared";
 import { getAdminContext } from "@/lib/data/admin";
 
-export const metadata = { title: "Cleanup · Admin" };
-
 async function Cleanup() {
   const ctx = await getAdminContext();
   if (!ctx) return <AdminsOnly />;

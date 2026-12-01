@@ -8,8 +8,6 @@ import { loadAssignments, loadGameBundle } from "@/lib/live/server";
 import { getCurrentMember } from "@/lib/member";
 import { BackLink } from "@/components/BackLink";
 
-export const metadata = { title: "Referee · NE Samp Cup" };
-
 async function Watch({ searchParams }: { searchParams: PageProps<"/referee">["searchParams"] }) {
   const { game } = await searchParams;
   if (typeof game !== "string") return null;

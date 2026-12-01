@@ -7,8 +7,6 @@ import { getTeamPage, type RosterLine } from "@/lib/data/fan";
 import { teamBadge } from "@/lib/data/fan-shape";
 import { BackLink } from "@/components/BackLink";
 
-export const metadata = { title: "Team · NE Samp Cup" };
-
 const COLS = ["GP", "PTS", "REB", "STL", "BLK", "PF"] as const;
 
 function StatCells({ r, bold }: { r: Pick<RosterLine, "pts" | "reb" | "stl" | "blk" | "pf"> & { games?: number }; bold?: boolean }) {
