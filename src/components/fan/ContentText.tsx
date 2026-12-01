@@ -39,19 +39,20 @@ function Timeline({ stops }: { stops: NonNullable<ReturnType<typeof parseTimelin
                 <Inline text={s.title} />
               </p>
             )}
-            {s.items.length > 0 && (
-              <ul className={s.title ? "mt-2 space-y-1" : "space-y-1"}>
-                {s.items.map((item, j) => (
-                  <li key={j} className="flex gap-2.5 text-[15px] text-muted">
-                    <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />
-                    <span className="min-w-0">
-                      <Inline text={item} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
+          {/* Menu items sit under the whole row, starting at the left like before, not in the text column. */}
+          {s.items.length > 0 && (
+            <ul className={`col-span-2 space-y-1 ${s.title ? "mt-2" : ""}`}>
+              {s.items.map((item, j) => (
+                <li key={j} className="flex gap-2.5 text-[15px] text-muted">
+                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />
+                  <span className="min-w-0">
+                    <Inline text={item} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </li>
       ))}
     </ol>
