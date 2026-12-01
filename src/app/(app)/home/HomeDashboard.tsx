@@ -113,7 +113,7 @@ export function HomeDashboard({ member, myGames: initialGames, eventSchedule, fo
             <section className="space-y-4">
               <SectionTitle>Upcoming games</SectionTitle>
               {upcoming.length ? (
-                upcoming.map((g) => <FanGameCard key={g.id} g={g} showDate />)
+                upcoming.map((g) => <FanGameCard key={g.id} g={g} />)
               ) : (
                 <Card>
                   <EmptyState message="Your games will show up here once the schedule is posted." />
@@ -126,7 +126,7 @@ export function HomeDashboard({ member, myGames: initialGames, eventSchedule, fo
             <section className="space-y-4">
               <SectionTitle>Results</SectionTitle>
               {results.map((g) => (
-                <FanGameCard key={g.id} g={g} showDate />
+                <FanGameCard key={g.id} g={g} />
               ))}
             </section>
           )}

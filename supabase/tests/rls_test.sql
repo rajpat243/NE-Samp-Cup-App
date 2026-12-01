@@ -243,6 +243,25 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
 select tests.eq(public.is_game_official('22222222-0000-0000-0000-000000000001', 'clock')::text, 'false', 'with both seats filled, the stats keeper cannot run the clock');
 reset role;
 
+-- ---------- playoff winners move into the next round on their own ----------
+insert into public.games (id, phase, bracket_round, bracket_index, home_team_id, away_team_id) values
+  ('22222222-0000-0000-0000-0000000000e1', 'playoff', 7, 0, '11111111-0000-0000-0000-00000000000a', '11111111-0000-0000-0000-00000000000b'),
+  ('22222222-0000-0000-0000-0000000000e2', 'playoff', 7, 1, '11111111-0000-0000-0000-00000000000c', '11111111-0000-0000-0000-00000000000a'),
+  ('22222222-0000-0000-0000-0000000000e3', 'playoff', 8, 0, null, null);
+update public.games set status = 'final', home_score = 10, away_score = 12 where id = '22222222-0000-0000-0000-0000000000e1';
+update public.games set status = 'final', home_score = 9, away_score = 4 where id = '22222222-0000-0000-0000-0000000000e2';
+select tests.eq((select home_team_id::text || ' ' || away_team_id::text from public.games where id = '22222222-0000-0000-0000-0000000000e3'),
+  '11111111-0000-0000-0000-00000000000b 11111111-0000-0000-0000-00000000000c', 'winners fill the next round game');
+update public.games set status = 'review' where id = '22222222-0000-0000-0000-0000000000e1';
+update public.games set status = 'final', home_score = 14 where id = '22222222-0000-0000-0000-0000000000e1';
+select tests.eq((select home_team_id::text from public.games where id = '22222222-0000-0000-0000-0000000000e3'),
+  '11111111-0000-0000-0000-00000000000a', 'a corrected result replaces the advanced team');
+update public.games set status = 'half1' where id = '22222222-0000-0000-0000-0000000000e3';
+update public.games set status = 'review' where id = '22222222-0000-0000-0000-0000000000e1';
+update public.games set status = 'final', home_score = 1 where id = '22222222-0000-0000-0000-0000000000e1';
+select tests.eq((select home_team_id::text from public.games where id = '22222222-0000-0000-0000-0000000000e3'),
+  '11111111-0000-0000-0000-00000000000a', 'a game already under way is not changed');
+
 -- ---------- 10. signed out visitors get nothing ----------
 set role anon;
 select tests.expect_fail($$select count(*) from public.games$$, '42501');

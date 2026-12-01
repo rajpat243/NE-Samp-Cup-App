@@ -7,7 +7,7 @@ import { AdminSkeleton, AdminsOnly, Section, Stat, STATUS_LABEL } from "@/compon
 import { Card } from "@/components/ui";
 import { getAdminContext, loadCourts, loadGames, loadTeams } from "@/lib/data/admin";
 import { anyLive, buildGrid, toneOf, type GridGame } from "./_lib/grid";
-import { fmtDayTime } from "./_lib/time";
+import { fmtTime } from "./_lib/time";
 
 async function Overview() {
   const ctx = await getAdminContext();
@@ -80,7 +80,7 @@ async function Overview() {
                   {g.home} vs {g.away}
                 </span>
                 <span className="shrink-0 text-xs text-muted">
-                  {grid.clashes.includes(g) ? "Double booked" : g.slot_start ? fmtDayTime(g.slot_start) : "No court/time"} ·{" "}
+                  {grid.clashes.includes(g) ? "Double booked" : g.slot_start ? fmtTime(g.slot_start) : "No court/time"} ·{" "}
                   {STATUS_LABEL[g.status]}
                 </span>
               </Link>

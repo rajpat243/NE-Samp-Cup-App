@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Card, EmptyState, SectionTitle, StatusBadge, cn } from "@/components/ui";
-import { cardStatus, formatSlotDay, formatSlotTime, groupAssignments, periodLabel } from "@/lib/live/derive";
+import { cardStatus, formatSlotTime, groupAssignments, periodLabel } from "@/lib/live/derive";
 import type { AssignmentGame } from "@/lib/live/server";
 import type { Duty } from "@/lib/live/types";
 
@@ -15,7 +15,7 @@ function AssignmentCard({ g, href }: { g: AssignmentGame; href: string }) {
       <Card className="px-5 py-4 transition hover:border-orange/50">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-muted">
-            {formatSlotDay(g.slot_start)} • {formatSlotTime(g.slot_start)} <span className="mx-1">•</span> {g.court ?? "No court"}
+            {formatSlotTime(g.slot_start) || "Time TBD"} <span className="mx-1">•</span> {g.court ?? "Court TBD"}
           </p>
           <StatusBadge status={cardStatus(g.status)} />
         </div>
