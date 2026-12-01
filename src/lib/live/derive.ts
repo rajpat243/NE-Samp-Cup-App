@@ -130,7 +130,6 @@ export function cardStatus(status: Phase): CardStatus {
 export function advanceLabel(status: Phase, tied: boolean): string | null {
   switch (status) {
     case "scheduled":
-      return "Start game (shoot around)";
     case "shootaround":
       return "Start 1st half";
     case "half1":

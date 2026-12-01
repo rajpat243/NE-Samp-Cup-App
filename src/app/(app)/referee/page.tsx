@@ -33,7 +33,8 @@ async function Assignments() {
   return (
     <AssignmentList
       games={games}
-      hrefFor={(g) => `/referee?game=${g.id}`}
+      hrefTemplate="/referee?game={id}"
+      searchable={member.role === "admin"}
       emptyMessage="You don't have any referee assignments yet."
     />
   );

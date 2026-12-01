@@ -17,7 +17,7 @@ import {
 } from "@/lib/data/admin";
 import { reopenGame, voidStat } from "../actions";
 import { toneOf } from "../_lib/grid";
-import { fmtTime, TOURNAMENT_TZ } from "../_lib/time";
+import { fmtTime, toEasternInput, TOURNAMENT_TZ } from "../_lib/time";
 
 const KIND_LABEL: Record<string, string> = {
   pts: "pts",
@@ -29,28 +29,12 @@ const KIND_LABEL: Record<string, string> = {
   flagrant: "Flagrant",
 };
 
-const DUTY_LABEL = { ref: "Referee", stats: "Stats keeper", clock: "Clock keeper" } as const;
+const DUTY_LABEL = { ref: "Referee", stats: "Scorekeeper", clock: "Scorekeeper" } as const;
 
 function periodLabel(p: number) {
   if (p <= 0) return "Pre";
   if (p <= 2) return `H${p}`;
   return `OT${p - 2}`;
-}
-
-/** UTC ISO to the value a datetime-local input wants, in Eastern time. */
-function toLocalInput(iso: string | null) {
-  if (!iso) return "";
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: TOURNAMENT_TZ,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).formatToParts(new Date(iso));
-  const v = (t: string) => parts.find((p) => p.type === t)?.value;
-  return `${v("year")}-${v("month")}-${v("day")}T${v("hour")}:${v("minute")}`;
 }
 
 async function GameAdmin({ searchParams }: { searchParams: PageProps<"/admin/game">["searchParams"] }) {
@@ -132,7 +116,7 @@ async function GameAdmin({ searchParams }: { searchParams: PageProps<"/admin/gam
         <Section title="Court and time">
           <Card className="p-4">
             {game.status === "scheduled" ? (
-              <GameMoveForm gameId={game.id} courts={courts} courtId={game.court_id} localStart={toLocalInput(game.slot_start)} />
+              <GameMoveForm gameId={game.id} courts={courts} courtId={game.court_id} localStart={toEasternInput(game.slot_start)} />
             ) : (
               <p className="text-sm text-muted">This game has started, so it stays where it is.</p>
             )}

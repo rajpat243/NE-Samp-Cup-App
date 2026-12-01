@@ -1,15 +1,21 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { Card, EmptyState, SectionTitle, StatusBadge, cn } from "@/components/ui";
+import { Card, EmptyState, SectionTitle, StatusBadge } from "@/components/ui";
+import { SearchIcon } from "@/components/icons";
 import { cardStatus, formatSlotTime, groupAssignments, periodLabel } from "@/lib/live/derive";
 import type { AssignmentGame } from "@/lib/live/server";
 import type { Duty } from "@/lib/live/types";
 
-const DUTY_LABEL: Record<Duty, string> = { ref: "Referee", stats: "Stats", clock: "Clock" };
+/** Stats and clock seats are one scorekeeper role; the keepers split the work in the app. */
+const ROLE_OF: Record<Duty, "Referee" | "Scorekeeper"> = { ref: "Referee", stats: "Scorekeeper", clock: "Scorekeeper" };
 
 function AssignmentCard({ g, href }: { g: AssignmentGame; href: string }) {
-  const crew = (["clock", "stats", "ref"] as Duty[])
-    .map((d) => ({ d, names: g.officials.filter((o) => o.duty === d).map((o) => o.name) }))
+  const crew = (["Scorekeeper", "Referee"] as const)
+    .map((role) => ({ role, names: g.officials.filter((o) => ROLE_OF[o.duty] === role).map((o) => o.name) }))
     .filter((x) => x.names.length);
+  const myRoles = [...new Set(g.myDuties.map((d) => ROLE_OF[d]))];
   return (
     <Link href={href} className="block">
       <Card className="px-5 py-4 transition hover:border-orange/50">
@@ -30,14 +36,14 @@ function AssignmentCard({ g, href }: { g: AssignmentGame; href: string }) {
           <p className="mt-1 text-center text-xs font-semibold text-muted uppercase">{periodLabel(g.status, g.period)}</p>
         )}
         <div className="mt-3 flex flex-wrap gap-1.5 border-t border-card-border pt-3 text-xs">
-          {g.myDuties.map((d) => (
-            <span key={d} className="rounded-full bg-orange-soft px-2.5 py-1 font-bold text-orange">
-              You: {DUTY_LABEL[d]}
+          {myRoles.map((r) => (
+            <span key={r} className="rounded-full bg-orange-soft px-2.5 py-1 font-bold text-orange">
+              You: {r}
             </span>
           ))}
-          {crew.map(({ d, names }) => (
-            <span key={d} className="rounded-full bg-chip px-2.5 py-1 font-semibold text-chip-text">
-              {DUTY_LABEL[d]}: {names.join(", ")}
+          {crew.map(({ role, names }) => (
+            <span key={role} className="rounded-full bg-chip px-2.5 py-1 font-semibold text-chip-text">
+              {role}s: {names.join(", ")}
             </span>
           ))}
         </div>
@@ -46,17 +52,26 @@ function AssignmentCard({ g, href }: { g: AssignmentGame; href: string }) {
   );
 }
 
+/** "{id}" in `hrefTemplate` is replaced with the game id. */
 export function AssignmentList({
   games,
-  hrefFor,
+  hrefTemplate,
   emptyMessage,
+  searchable = false,
 }: {
   games: AssignmentGame[];
-  hrefFor: (g: AssignmentGame) => string;
+  hrefTemplate: string;
   emptyMessage: string;
+  /** Shows a search box (team name or court), for admins who see every game. */
+  searchable?: boolean;
 }) {
+  const [query, setQuery] = useState("");
   if (!games.length) return <EmptyState message={emptyMessage} />;
-  const groups = groupAssignments(games);
+  const q = query.trim().toLowerCase();
+  const shown = q
+    ? games.filter((g) => [g.homeName, g.awayName, g.court].some((t) => t?.toLowerCase().includes(q)))
+    : games;
+  const groups = groupAssignments(shown);
   const sections: [string, AssignmentGame[]][] = [
     ["In progress", groups.current],
     ["Upcoming", groups.upcoming],
@@ -64,13 +79,27 @@ export function AssignmentList({
   ];
   return (
     <div className="space-y-6">
+      {searchable && (
+        <label className="flex items-center gap-3 rounded-full bg-field px-5 py-4">
+          <SearchIcon size={22} className="text-muted" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search teams or courts..."
+            aria-label="Search games"
+            className="w-full bg-transparent text-base text-text placeholder:text-muted focus:outline-none"
+          />
+        </label>
+      )}
+      {q && !shown.length && <EmptyState message={`No games match "${query.trim()}".`} />}
       {sections
         .filter(([, list]) => list.length)
         .map(([title, list]) => (
-          <section key={title} className={cn("space-y-3")}>
+          <section key={title} className="space-y-3">
             <SectionTitle>{title}</SectionTitle>
             {list.map((g) => (
-              <AssignmentCard key={g.id} g={g} href={hrefFor(g)} />
+              <AssignmentCard key={g.id} g={g} href={hrefTemplate.replace("{id}", g.id)} />
             ))}
           </section>
         ))}
