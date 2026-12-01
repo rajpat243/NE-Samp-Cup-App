@@ -273,3 +273,19 @@ describe("games page order and live updates", () => {
     expect([next.home.score, next.away.score]).toEqual([4, 2]);
   });
 });
+
+describe("bracket links", () => {
+  it("links real matchups to their game with a status, but not byes", async () => {
+    const { bracketFromGames } = await import("./fan-shape");
+    const po = (id: string, i: number, status: string, home: string | null, away: string | null) =>
+      game({ id, phase: "playoff", bracket_round: 1, bracket_index: i, status: status as GameRow["status"], home, away });
+    const { rounds } = bracketFromGames([
+      po("g0", 0, "half1", "A", "B"),
+      po("g1", 1, "final", "C", null),
+    ]);
+    const [live, bye] = rounds[0].matches;
+    expect(live.gameId).toBe("g0");
+    expect(live.status).toBe("live");
+    expect(bye.gameId).toBeUndefined();
+  });
+});

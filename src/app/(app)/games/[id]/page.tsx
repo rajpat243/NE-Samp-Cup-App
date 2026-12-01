@@ -25,7 +25,7 @@ export default function GamePage({ params }: PageProps<"/games/[id]">) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <BackLink fallback="/games" label="All games" />
+        <BackLink fallback="/games" />
       </div>
       <PageTitle>Game</PageTitle>
       <Suspense fallback={<GameSkeleton />}>{params.then(({ id }) => <Game id={id} />)}</Suspense>
