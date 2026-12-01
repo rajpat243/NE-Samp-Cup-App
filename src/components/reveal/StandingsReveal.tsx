@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 export type RevealTeam = { seed: number; name: string; center: string; record: string };
 
@@ -16,8 +16,8 @@ const ORANGE = "#f47b20";
 /**
  * Click (or Space / → / Enter) reveals the next team, from the last seed up to
  * number 1. ← or Backspace hides the last one again. F toggles full screen.
- * Seeds 4 and lower fill a grid; the top three land on a gold, silver and
- * bronze podium.
+ * The top three land on a gold, silver and bronze podium on the left; seeds 4
+ * and lower fill a grid on the right.
  */
 export function StandingsReveal({ teams, unfinished }: { teams: RevealTeam[]; unfinished: number }) {
   const total = teams.length;
@@ -109,25 +109,25 @@ export function StandingsReveal({ teams, unfinished }: { teams: RevealTeam[]; un
       {total === 0 ? (
         <p style={{ fontSize: "3vh", color: "rgba(255,255,255,.7)" }}>No standings yet. Finish some regular season games first.</p>
       ) : (
-        <div className="grid min-h-0 flex-1" style={{ gridTemplateColumns: "1.25fr 1fr", gap: "3vw" }}>
-          {/* Seeds 4 and below */}
-          <div className="grid min-h-0" style={{ gridTemplateColumns: "1fr 1fr", gap: "1.6vw" }}>
-            {columns.map((col, ci) => (
-              <div key={ci} className="flex min-h-0 flex-col" style={{ gap: "1.4vh" }}>
-                {col.map((t) => (
-                  <SeedSlot key={t.seed} team={t} shown={isShown(t.seed)} latest={latest === t.seed} />
-                ))}
-              </div>
-            ))}
-          </div>
-
+        <div className="grid min-h-0 flex-1" style={{ gridTemplateColumns: "1fr 1.15fr", gap: "3vw" }}>
           {/* Podium: 2nd, 1st, 3rd */}
-          <div className="flex min-h-0 items-end justify-center" style={{ gap: "1.2vw" }}>
+          <div className="flex min-h-0 min-w-0 items-end justify-center" style={{ gap: "1.2vw" }}>
             {([2, 1, 3] as const).map((seed) => {
               const team = bySeed.get(seed);
               if (!team) return <div key={seed} className="flex-1" />;
               return <PodiumStep key={seed} seed={seed} team={team} shown={isShown(seed)} />;
             })}
+          </div>
+
+          {/* Seeds 4 and below */}
+          <div className="grid min-h-0 min-w-0" style={{ gridTemplateColumns: "1fr 1fr", gap: "1.6vw" }}>
+            {columns.map((col, ci) => (
+              <div key={ci} className="flex min-h-0 min-w-0 flex-col" style={{ gap: "1.4vh" }}>
+                {col.map((t) => (
+                  <SeedSlot key={t.seed} team={t} shown={isShown(t.seed)} latest={latest === t.seed} />
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -169,9 +169,7 @@ function SeedSlot({ team, shown, latest }: { team: RevealTeam; shown: boolean; l
       </span>
       {shown ? (
         <div key="shown" className={`min-w-0 flex-1 rounded-[1vh] ${latest ? "rv-latest" : "rv-pop"}`}>
-          <p className="truncate font-extrabold" style={{ fontSize: "clamp(16px, 3.2vh, 44px)", lineHeight: 1.1 }}>
-            {team.name}
-          </p>
+          <FitText text={team.name} maxVh={3.2} minPx={12} className="font-extrabold" style={{ lineHeight: 1.1, paddingLeft: 0 }} />
           <p className="truncate" style={{ fontSize: "clamp(11px, 1.8vh, 24px)", color: "rgba(255,255,255,.6)" }}>
             {team.center ? `${team.center} · ` : ""}
             {team.record}
@@ -190,7 +188,7 @@ function PodiumStep({ seed, team, shown }: { seed: 1 | 2 | 3; team: RevealTeam; 
   const medal = MEDALS[seed];
   const height = seed === 1 ? "44vh" : seed === 2 ? "33vh" : "25vh";
   return (
-    <div className="flex min-w-0 flex-1 flex-col items-stretch" style={{ maxWidth: "15vw" }}>
+    <div className="flex min-w-0 flex-1 flex-col items-stretch" style={{ maxWidth: "14vw" }}>
       <div className="flex flex-col items-center text-center" style={{ minHeight: "16vh", justifyContent: "flex-end", paddingBottom: "1.6vh" }}>
         {shown ? (
           <div key="shown" className="rv-pop w-full">
@@ -200,18 +198,13 @@ function PodiumStep({ seed, team, shown }: { seed: 1 | 2 | 3; team: RevealTeam; 
             >
               {medal.label}
             </p>
-            <p
+            <FitText
+              text={team.name}
+              maxVh={seed === 1 ? 4.4 : 3.4}
+              minPx={12}
               className="wordmark"
-              style={{
-                color: "#fff",
-                fontSize: seed === 1 ? "clamp(20px, 4.4vh, 60px)" : "clamp(16px, 3.4vh, 46px)",
-                lineHeight: 1.05,
-                overflowWrap: "anywhere",
-                textShadow: `0 0 2.5vh ${medal.ring}66`,
-              }}
-            >
-              {team.name}
-            </p>
+              style={{ color: "#fff", lineHeight: 1.15, textShadow: `0 0 2.5vh ${medal.ring}66` }}
+            />
             <p style={{ fontSize: "clamp(11px, 1.8vh, 24px)", color: "rgba(255,255,255,.65)" }}>
               {team.center ? `${team.center} · ` : ""}
               {team.record}
@@ -242,5 +235,56 @@ function PodiumStep({ seed, team, shown }: { seed: 1 | 2 | 3; team: RevealTeam; 
         </span>
       </div>
     </div>
+  );
+}
+
+/**
+ * One line of text that shrinks its font until it fits the available width,
+ * so long team names never wrap or get cut off.
+ */
+function FitText({
+  text,
+  maxVh,
+  minPx,
+  className,
+  style,
+}: {
+  text: string;
+  maxVh: number;
+  minPx: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      let size = Math.max(minPx, (window.innerHeight * maxVh) / 100);
+      el.style.fontSize = `${size}px`;
+      while (el.scrollWidth > el.clientWidth && size > minPx) {
+        size = Math.max(minPx, size - 1);
+        el.style.fontSize = `${size}px`;
+      }
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.addEventListener("resize", fit);
+    void document.fonts?.ready.then(fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [text, maxVh, minPx]);
+  return (
+    <p
+      ref={ref}
+      className={className}
+      // A little right padding so the slanted last letter of an italic name isn't clipped.
+      style={{ width: "100%", whiteSpace: "nowrap", overflow: "hidden", paddingInline: "0.15em", ...style }}
+    >
+      {text}
+    </p>
   );
 }
