@@ -89,7 +89,7 @@ export function LiveRefresher({ active, everyMs = 5000 }: { active: boolean; eve
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
-    <label className="block space-y-1.5">
+    <label className="block min-w-0 space-y-1.5">
       <span className="text-sm font-semibold text-text">{label}</span>
       {children}
       {hint && <span className="block text-xs text-muted">{hint}</span>}
