@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { FitText } from "@/components/FitText";
 import { useGameClock, useLiveGame, useServerOffset } from "@/lib/live/hooks";
@@ -11,7 +12,6 @@ import {
   isPlayingPhase,
   isStopClockTime,
   PHASE_MS,
-  TIMEOUTS_PER_PERIOD,
   timeoutsAvailable,
 } from "@/lib/tournament/clock";
 import { useTimeoutLeft } from "./TimeoutBanner";
@@ -85,8 +85,16 @@ export function GameScreen({ bundle }: { bundle: GameBundle }) {
     >
       <header className="flex items-center justify-between gap-6" style={{ fontSize: "clamp(14px, 2.6vh, 34px)" }}>
         <div className="flex min-w-0 items-center gap-[1.2vw]">
-          <span className="font-bold tracking-[0.25em] whitespace-nowrap uppercase" style={{ color: ORANGE }}>
-            NE Samp Cup
+          <Image
+            src="/brand/samp-cup-badge.png"
+            alt="Samp Cup 2027"
+            width={160}
+            height={160}
+            priority
+            className="h-[clamp(44px,8vh,96px)] w-auto object-contain"
+          />
+          <span className="wordmark whitespace-nowrap" style={{ color: "#fff", fontSize: "clamp(22px, 4.4vh, 56px)" }}>
+            SAMP CUP
           </span>
           {court && (
             <span className="truncate font-bold" style={{ color: MUTED }}>
@@ -229,18 +237,7 @@ function TeamPanel({
           </span>
           <span className="flex items-center" style={{ gap: "0.4em" }} data-testid={`screen-${side}-timeouts`} aria-label={`${left} timeout${left === 1 ? "" : "s"} left`}>
             <span style={{ color: MUTED }}>Timeouts</span>
-            {Array.from({ length: TIMEOUTS_PER_PERIOD }, (_, i) => (
-              <span
-                key={i}
-                style={{
-                  width: "0.7em",
-                  height: "0.7em",
-                  borderRadius: 999,
-                  background: i < left ? ORANGE : "transparent",
-                  border: `0.12em solid ${i < left ? ORANGE : "rgba(255,255,255,.35)"}`,
-                }}
-              />
-            ))}
+            <span className="tabular-nums">{left}</span>
           </span>
           {bonus !== "none" && (
             <span style={{ background: ORANGE, color: "#0A0F24", borderRadius: 999, padding: "0.1em 0.6em" }}>

@@ -15,8 +15,11 @@ export function FilterSheet<T extends string>({
   options,
   value,
   onChange,
+  compact = false,
 }: {
   label: string;
+  /** Tighter padding and text, for two filters side by side on a phone. */
+  compact?: boolean;
   options: FilterOption<T>[];
   value: T;
   onChange: (v: T) => void;
@@ -38,11 +41,16 @@ export function FilterSheet<T extends string>({
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="flex w-full items-center justify-between rounded-2xl border border-card-border bg-card px-4 py-3 text-left"
+        className={cn(
+          "flex w-full items-center justify-between gap-2 rounded-2xl border border-card-border bg-card text-left",
+          compact ? "px-3 py-2.5 sm:px-4 sm:py-3" : "px-4 py-3",
+        )}
       >
         <span className="min-w-0">
           <span className="block text-xs font-medium tracking-wider text-muted uppercase">{label}</span>
-          <span className="block truncate text-lg font-bold text-navy">{current.label}</span>
+          <span className={cn("block font-bold text-navy", compact ? "text-base leading-tight sm:text-lg" : "truncate text-lg")}>
+            {current.label}
+          </span>
         </span>
         <ChevronDownIcon size={20} className="shrink-0 text-navy" />
       </button>

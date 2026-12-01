@@ -16,7 +16,7 @@ const STAT_OPTIONS = [
 
 const SCOPE_OPTIONS = [
   { value: "regular" as const, label: "Regular season" },
-  { value: "all" as const, label: "Regular season + playoffs" },
+  { value: "all" as const, label: "All games" },
   { value: "playoff" as const, label: "Playoffs only" },
 ];
 
@@ -32,9 +32,9 @@ export function Leaderboard({ sets }: { sets: LeaderSets }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-2 sm:max-w-2xl">
-        <FilterSheet label="Stat" options={STAT_OPTIONS} value={stat} onChange={setStat} />
-        <FilterSheet label="Games" options={SCOPE_OPTIONS} value={scope} onChange={setScope} />
+      <div className="grid grid-cols-2 gap-2 sm:max-w-2xl sm:gap-3">
+        <FilterSheet label="Stat" options={STAT_OPTIONS} value={stat} onChange={setStat} compact />
+        <FilterSheet label="Games" options={SCOPE_OPTIONS} value={scope} onChange={setScope} compact />
       </div>
 
       {ranked.length === 0 ? (
