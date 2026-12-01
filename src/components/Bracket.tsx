@@ -40,24 +40,17 @@ function TeamRow({ team, state, time }: { team: BracketTeam | null; state: "win"
   );
 }
 
-function StatusLine({ status }: { status: NonNullable<BracketMatchView["status"]> }) {
-  const label = status === "live" ? "Follow live" : status === "final" || status === "review" ? "Box score" : "Game details";
-  return (
-    <span className="flex items-center justify-between gap-2 border-t border-card-border px-4 py-2.5 text-sm font-bold text-navy">
-      <span className="flex items-center gap-2">
-        {status === "live" && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-live-soft px-2 py-0.5 text-[11px] font-bold tracking-wider text-live uppercase">
-            <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" /> Live
-          </span>
-        )}
-        {status === "review" && (
-          <span className="rounded-full bg-navy px-2 py-0.5 text-[11px] font-bold tracking-wider text-card uppercase">Review</span>
-        )}
-        {label}
+/** Small LIVE / REVIEW pill for the card footer. */
+function StatusBadge({ status }: { status: BracketMatchView["status"] }) {
+  if (status === "live")
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-live-soft px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-live uppercase">
+        <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" /> Live
       </span>
-      <ChevronDownIcon size={18} className="-rotate-90 text-muted" />
-    </span>
-  );
+    );
+  if (status === "review")
+    return <span className="rounded-full bg-navy px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-card uppercase">Review</span>;
+  return null;
 }
 
 function MatchCard({ m }: { m: BracketMatchView }) {
@@ -68,12 +61,15 @@ function MatchCard({ m }: { m: BracketMatchView }) {
       <TeamRow team={m.top} state={stateOf("top")} time={m.time} />
       <div className="border-t border-card-border" />
       <TeamRow team={m.bottom} state={stateOf("bottom")} time={m.time} />
-      {m.court && (
-        <p className="border-t border-card-border py-2 text-center text-xs font-semibold tracking-[0.2em] text-muted uppercase">
-          {m.court}
-        </p>
+      {(m.court || m.gameId) && (
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center border-t border-card-border px-3 py-2">
+          <span className="justify-self-start">
+            <StatusBadge status={m.status} />
+          </span>
+          <span className="text-xs font-semibold tracking-[0.2em] text-muted uppercase">{m.court}</span>
+          {m.gameId ? <ChevronDownIcon size={16} aria-hidden className="-rotate-90 justify-self-end text-muted" /> : <span />}
+        </div>
       )}
-      {m.gameId && m.status && <StatusLine status={m.status} />}
     </>
   );
   const frame = cn(
