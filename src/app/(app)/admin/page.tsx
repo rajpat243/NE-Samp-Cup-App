@@ -76,7 +76,7 @@ async function Overview() {
           <Card className="divide-y divide-card-border">
             {[...grid.clashes, ...grid.unplaced.filter((g) => !waiting.has(g.id))].map((g) => (
               <Link key={g.id} href={`/admin/game?id=${g.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-chip">
-                <span className="min-w-0 truncate font-semibold text-text">
+                <span className="min-w-0 font-semibold break-words text-text">
                   {g.home} vs {g.away}
                 </span>
                 <span className="shrink-0 text-xs text-muted">

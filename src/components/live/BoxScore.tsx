@@ -109,7 +109,7 @@ export function RecentPlays({
                 <span className="min-w-0 flex-1">
                   <span className="font-semibold">{p ? playerName(p) : "Player"}</span>
                   <span className="text-muted"> · {describeEvent(e)}</span>
-                  <span className="block truncate text-xs text-muted">{teamName(e.team_id)}</span>
+                  <span className="block text-xs break-words text-muted">{teamName(e.team_id)}</span>
                 </span>
               </li>
             );

@@ -67,7 +67,7 @@ export function Leaderboard({ sets }: { sets: LeaderSets }) {
                 <span className="min-w-0">
                   <span className="block truncate font-bold text-text">{r.name}</span>
                   {r.teamId ? (
-                    <Link href={`/teams/${r.teamId}`} className="block truncate text-sm text-muted hover:underline">
+                    <Link href={`/teams/${r.teamId}`} className="block text-sm leading-tight break-words text-muted hover:underline">
                       {r.teamName}
                     </Link>
                   ) : null}

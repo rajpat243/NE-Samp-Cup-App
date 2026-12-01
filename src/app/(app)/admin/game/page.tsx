@@ -81,14 +81,14 @@ async function GameAdmin({ searchParams }: { searchParams: PageProps<"/admin/gam
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
           <div className="flex min-w-0 flex-col items-start gap-1">
             <Avatar label={teamAbbr(home)} tone="solid" />
-            <p className="line-clamp-2 w-full font-bold break-words text-text">{home}</p>
+            <p className="w-full font-bold break-words text-text">{home}</p>
           </div>
           <p className="text-3xl font-extrabold text-orange tabular-nums">
             {game.home_score} – {game.away_score}
           </p>
           <div className="flex min-w-0 flex-col items-end gap-1 text-right">
             <Avatar label={teamAbbr(away)} tone="solid" />
-            <p className="line-clamp-2 w-full font-bold break-words text-text">{away}</p>
+            <p className="w-full font-bold break-words text-text">{away}</p>
           </div>
         </div>
         <LiveRefresher active={tone === "live"} />

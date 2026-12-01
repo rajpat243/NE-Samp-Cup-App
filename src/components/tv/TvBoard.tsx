@@ -300,7 +300,7 @@ function TeamSide({
           fontSize: "min(8.5cqmin, 4.2cqw)",
           lineHeight: 1.1,
           display: "-webkit-box",
-          WebkitLineClamp: 2,
+          WebkitLineClamp: 3,
           WebkitBoxOrient: "vertical",
           overflow: "hidden",
           textWrap: "balance",
@@ -419,7 +419,7 @@ function GameCard({
             style={{ background: ORANGE, color: NAVY, fontSize: "5.5cqmin", padding: "0.3em 0.6em" }}
             data-testid="tv-timeout"
           >
-            <span className="truncate">Timeout{timeoutTeam ? ` · ${timeoutTeam}` : ""}</span>
+            <span className="min-w-0 text-center break-words">Timeout{timeoutTeam ? ` · ${timeoutTeam}` : ""}</span>
             <span className="font-mono tabular-nums" suppressHydrationWarning>
               {formatClock(timeoutLeft)}
             </span>
@@ -454,7 +454,7 @@ function MatchRow({
       </div>
       <div className="min-w-0 flex-1 font-semibold" style={{ fontSize: "clamp(14px, 2.3vh, 32px)", lineHeight: 1.2 }}>
         <div className="flex items-center justify-between gap-3">
-          <span className="truncate">{teamName(g.home_team_id)}</span>
+          <span className="min-w-0 break-words">{teamName(g.home_team_id)}</span>
           {final && (
             <span className="font-display tabular-nums" style={{ color: g.home_score > g.away_score ? ORANGE : MUTED, fontWeight: 900 }}>
               {g.home_score}
@@ -462,7 +462,7 @@ function MatchRow({
           )}
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span className="truncate" style={{ color: final ? undefined : MUTED }}>
+          <span className="min-w-0 break-words" style={{ color: final ? undefined : MUTED }}>
             {final ? teamName(g.away_team_id) : `vs ${teamName(g.away_team_id)}`}
           </span>
           {final && (

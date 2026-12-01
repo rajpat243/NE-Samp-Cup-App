@@ -21,7 +21,7 @@ function TeamRow({ team, state, time }: { team: BracketTeam | null; state: "win"
     <div className={cn("flex items-center gap-3 px-4 py-3", state === "lose" && "opacity-45")}>
       <Avatar label={team?.abbr ?? "TBD"} size="sm" />
       <div className="min-w-0 flex-1">
-        <p className={cn("truncate font-bold", state === "win" ? "text-orange" : state === "lose" ? "text-muted" : "text-navy")}>
+        <p className={cn("font-bold leading-tight break-words", state === "win" ? "text-orange" : state === "lose" ? "text-muted" : "text-navy")}>
           {team ? (
             <>
               {team.seed > 0 && <span className="mr-1.5 text-xs font-semibold text-muted">{team.seed}</span>}

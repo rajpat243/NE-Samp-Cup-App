@@ -42,7 +42,7 @@ function MatchCard({
     return (
       <div className={cn("flex items-center gap-2.5 px-3 py-2.5", state === "lose" && "opacity-45")}>
         <Avatar label={id ? teamAbbr(name(id)) : bye ? "—" : "TBD"} size="sm" />
-        <p className={cn("min-w-0 flex-1 truncate text-sm font-bold", state === "win" ? "text-orange" : state === "lose" ? "text-muted" : "text-navy")}>
+        <p className={cn("min-w-0 flex-1 text-sm leading-tight font-bold break-words", state === "win" ? "text-orange" : state === "lose" ? "text-muted" : "text-navy")}>
           {id ? (
             <>
               <span className="mr-1 text-xs font-semibold text-muted">{seed(id)}</span>
