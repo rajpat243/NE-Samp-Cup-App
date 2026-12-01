@@ -73,7 +73,9 @@ describe("parseMembers", () => {
 });
 
 describe("parseTeams", () => {
+  let next = 0;
   const row = (name: string, ...players: (string | number)[]) => ({
+    team_number: ++next,
     team_name: name,
     center: "Hartford",
     ...Object.fromEntries(players.map((p, i) => [`player${i + 1}`, p])),
@@ -106,5 +108,28 @@ describe("parseTeams", () => {
   it("needs at least 3 players", () => {
     const { errors } = parseTeams([row("Tiny", 1, 2)]);
     expect(errors[0].message).toMatch(/at least 3 players \(found 2\)/);
+  });
+});
+
+describe("parseTeams team numbers", () => {
+  const row = (team_number: unknown, name: string) => ({ team_number, team_name: name, center: "Boston", player1: 1, player2: 2, player3: 3 });
+  it("reads the team number used to match teams", () => {
+    const { teams, errors } = parseTeams([row(12, "Boston 12")]);
+    expect(errors).toEqual([]);
+    expect(teams[0]).toMatchObject({ number: 12, name: "Boston 12" });
+  });
+  it("rejects missing, invalid and duplicate numbers", () => {
+    const rows = [
+      row("", "No number"),
+      row("x", "Bad number"),
+      { ...row(5, "Five"), player1: 11, player2: 12, player3: 13 },
+      { ...row(5, "Also five"), player1: 21, player2: 22, player3: 23 },
+    ];
+    const { teams, errors } = parseTeams(rows);
+    expect(teams.map((t) => t.name)).toEqual(["Five"]);
+    const msgs = errors.map((e) => e.message).join(" | ");
+    expect(msgs).toMatch(/team_number is missing/);
+    expect(msgs).toMatch(/must be a whole number/);
+    expect(msgs).toMatch(/team number 5 is also on row/);
   });
 });

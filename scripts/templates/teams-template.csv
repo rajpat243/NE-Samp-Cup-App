@@ -1,2 +1,2 @@
-team_name,center,player1,player2,player3,player4
-Example Team 1,Example Center,000001,000002,000003,
+team_number,team_name,center,player1,player2,player3,player4
+1,Example Team 1,Example Center,000001,000002,000003,

@@ -13,6 +13,7 @@ async function Teams() {
   const byId = new Map(members.map((m) => [m.id, m]));
   const view = teams.map((t) => ({
     ...t,
+    number: t.team_number,
     players: links
       .filter((l) => l.team_id === t.id)
       .map((l) => byId.get(l.profile_id))

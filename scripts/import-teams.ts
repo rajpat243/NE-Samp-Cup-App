@@ -3,8 +3,10 @@
  *
  *   npm run import:teams -- data/teams.xlsx [--dry-run]
  *
- * Columns: team_name, center, player1, player2, player3, player4 (BKMS IDs;
- * player4 optional). The file is the source of truth for the teams it lists:
+ * Columns: team_number, team_name, center, player1, player2, player3, player4
+ * (BKMS IDs; player4 optional). Teams are matched by team_number (1..N), so a
+ * team can be renamed by changing team_name and running the import again; the
+ * name is only what the app shows. The file is the source of truth for the teams it lists:
  * their rosters are replaced, and a listed player who was on another team is
  * moved. Teams not in the file are left alone.
  */
@@ -12,7 +14,7 @@ import { adminClient, fail, loadEnvLocal, parseArgs, printRowErrors, readRows, s
 import { parseTeams } from "./lib/rows";
 
 type ProfileRow = { id: string; bkms_id: string };
-type TeamDbRow = { id: string; name: string; center: string };
+type TeamDbRow = { id: string; team_number: number | null; name: string; center: string };
 type MemberDbRow = { team_id: string; profile_id: string };
 
 async function main() {
@@ -33,12 +35,27 @@ async function main() {
   }
   if (!teams.length) fail("No teams found in the file.");
 
-  const existingTeams = new Map(
-    (await selectAll<TeamDbRow>(supabase, "teams", "id, name, center")).map((t) => [t.name.toLowerCase(), t]),
-  );
+  const allTeams = await selectAll<TeamDbRow>(supabase, "teams", "id, team_number, name, center");
+  const byNumber = new Map(allTeams.filter((t) => t.team_number != null).map((t) => [t.team_number!, t]));
+  const byName = new Map(allTeams.map((t) => [t.name.toLowerCase(), t]));
+  // Match by team number. A team saved before numbers existed is matched by name once, then gets its number.
+  const matchOf = (t: { number: number; name: string }) => {
+    const hit = byNumber.get(t.number);
+    if (hit) return hit;
+    const legacy = byName.get(t.name.toLowerCase());
+    return legacy && legacy.team_number == null ? legacy : undefined;
+  };
+  // A name already used by a different team number would break the unique name rule.
+  const clashes = teams
+    .map((t) => ({ t, other: byName.get(t.name.toLowerCase()) }))
+    .filter(({ t, other }) => other && other.id !== matchOf(t)?.id && !teams.some((x) => x.number === other.team_number && x.name.toLowerCase() !== t.name.toLowerCase()));
+  if (clashes.length) {
+    printRowErrors(clashes.map(({ t, other }) => ({ line: t.line, message: `team name "${t.name}" already belongs to team number ${other!.team_number ?? "(none)"}` })));
+    process.exit(1);
+  }
   const memberships = await selectAll<MemberDbRow>(supabase, "team_members", "team_id, profile_id");
   const teamOf = new Map(memberships.map((m) => [m.profile_id, m.team_id]));
-  const teamNameById = new Map([...existingTeams.values()].map((t) => [t.id, t.name]));
+  const teamNameById = new Map(allTeams.map((t) => [t.id, t.name]));
 
   let created = 0;
   let updated = 0;
@@ -47,7 +64,7 @@ async function main() {
   const moves: string[] = [];
 
   for (const t of teams) {
-    const existing = existingTeams.get(t.name.toLowerCase());
+    const existing = matchOf(t);
     const profileIds = t.bkmsIds.map((b) => idByBkms.get(b)!);
 
     for (const [i, pid] of profileIds.entries()) {
@@ -61,7 +78,7 @@ async function main() {
     if (existing) {
       const roster = [...teamOf.entries()].filter(([, team]) => team === existing.id).map(([pid]) => pid);
       const sameRoster = roster.length === profileIds.length && profileIds.every((pid) => roster.includes(pid));
-      if (sameRoster && existing.center === t.center) {
+      if (sameRoster && existing.center === t.center && existing.name === t.name && existing.team_number === t.number) {
         unchanged++;
         continue;
       }
@@ -71,11 +88,18 @@ async function main() {
 
     let teamId = existing?.id;
     if (!existing) {
-      const { data, error } = await supabase.from("teams").insert({ name: t.name, center: t.center }).select("id").single();
+      const { data, error } = await supabase
+        .from("teams")
+        .insert({ team_number: t.number, name: t.name, center: t.center })
+        .select("id")
+        .single();
       if (error || !data) fail(`Could not create team "${t.name}" (row ${t.line}): ${error?.message}`);
       teamId = data.id as string;
-    } else if (existing.center !== t.center) {
-      const { error } = await supabase.from("teams").update({ center: t.center }).eq("id", existing.id);
+    } else if (existing.center !== t.center || existing.name !== t.name || existing.team_number !== t.number) {
+      const { error } = await supabase
+        .from("teams")
+        .update({ team_number: t.number, name: t.name, center: t.center })
+        .eq("id", existing.id);
       if (error) fail(`Could not update team "${t.name}": ${error.message}`);
     }
 

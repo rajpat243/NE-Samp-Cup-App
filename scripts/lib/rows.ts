@@ -90,7 +90,8 @@ export function parseMembers(rows: RawRow[]): { members: MemberRow[]; errors: Ro
   return { members, errors };
 }
 
-export type TeamRow = { line: number; name: string; center: string; bkmsIds: string[] };
+/** `number` is the organizers' team number (1..N); teams are matched by it, the name is only for display. */
+export type TeamRow = { line: number; number: number; name: string; center: string; bkmsIds: string[] };
 
 export const PLAYER_COLUMNS = ["player1", "player2", "player3", "player4"];
 export const MIN_TEAM_SIZE = 3;
@@ -108,16 +109,22 @@ export function parseTeams(
   const errors: RowError[] = [];
   const playerLine = new Map<string, number>();
   const nameLine = new Map<string, number>();
+  const numberLine = new Map<number, number>();
 
   rows.forEach((raw, i) => {
     const line = i + 2;
     if (Object.values(raw).every((v) => cellText(v) === "")) return;
 
     const name = cellText(raw["team_name"]);
+    const rawNumber = cellText(raw["team_number"]);
+    const number = Number(rawNumber);
     const center = cellText(raw["center"]);
     const problems: string[] = [];
     const ids: string[] = [];
 
+    if (!rawNumber) problems.push("team_number is missing");
+    else if (!Number.isInteger(number) || number < 1) problems.push(`team_number "${rawNumber}" must be a whole number from 1 up`);
+    else if (numberLine.has(number)) problems.push(`team number ${number} is also on row ${numberLine.get(number)}`);
     if (!name) problems.push("team_name is missing");
     const key = name.toLowerCase();
     if (name && nameLine.has(key)) problems.push(`team "${name}" is also on row ${nameLine.get(key)}`);
@@ -153,8 +160,9 @@ export function parseTeams(
       return;
     }
     nameLine.set(key, line);
+    numberLine.set(number, line);
     ids.forEach((id) => playerLine.set(id, line));
-    teams.push({ line, name, center, bkmsIds: ids });
+    teams.push({ line, number, name, center, bkmsIds: ids });
   });
 
   return { teams, errors };

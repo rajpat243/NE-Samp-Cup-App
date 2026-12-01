@@ -133,14 +133,14 @@ async function main() {
     console.log(`Removed ${legacy.map((t) => t.name).join(" and ")}.`);
   }
   const teamId = new Map(existingTestTeams.map((t) => [t.name, t.id]));
-  for (const t of teams) {
+  // Test teams are numbered 1..30 in order, like the organizers' team numbers.
+  for (const [i, t] of teams.entries()) {
+    const fields = { team_number: i + 1, name: t.name, center: t.center };
     if (!teamId.has(t.name)) {
-      const row = check(await sb.from("teams").insert({ name: t.name, center: t.center }).select("id").single(), `team ${t.name}`) as {
-        id: string;
-      };
+      const row = check(await sb.from("teams").insert(fields).select("id").single(), `team ${t.name}`) as { id: string };
       teamId.set(t.name, row.id);
     } else {
-      check(await sb.from("teams").update({ center: t.center }).eq("id", teamId.get(t.name)!), `team ${t.name}`);
+      check(await sb.from("teams").update(fields).eq("id", teamId.get(t.name)!), `team ${t.name}`);
     }
   }
   const testTeamIds = [...teamId.values()];
