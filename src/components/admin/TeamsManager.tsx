@@ -6,7 +6,7 @@ import { Avatar, Card, Chip, cn } from "@/components/ui";
 import { buttonCls, inputCls, Notice } from "./kit";
 import { teamAbbr } from "./shared";
 
-export type TeamView = { id: string; name: string; center: string; players: { id: string; name: string; bkmsId: string }[] };
+export type TeamView = { id: string; number: number | null; name: string; center: string; players: { id: string; name: string; bkmsId: string }[] };
 export type FreePlayer = { id: string; name: string; bkmsId: string; center: string };
 
 function TeamHeader({ t }: { t: TeamView }) {
@@ -50,7 +50,10 @@ function TeamHeader({ t }: { t: TeamView }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Avatar label={teamAbbr(t.name)} tone="solid" />
         <div className="min-w-0 flex-1 basis-32">
-          <p className="truncate font-bold text-text">{t.name}</p>
+          <p className="truncate font-bold text-text">
+            {t.number != null && <span className="mr-1.5 text-muted">#{t.number}</span>}
+            {t.name}
+          </p>
           <p className="truncate text-sm text-muted">{t.center || "No center"}</p>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1">

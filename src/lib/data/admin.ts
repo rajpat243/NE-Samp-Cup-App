@@ -50,7 +50,7 @@ export type Member = {
   center: string;
   role: MemberRole;
 };
-export type Team = { id: string; name: string; center: string };
+export type Team = { id: string; team_number: number | null; name: string; center: string };
 export type Court = { id: number; name: string };
 export type GameRow = {
   id: string;
@@ -90,7 +90,10 @@ export async function loadMembers(sb: SupabaseClient) {
 }
 
 export async function loadTeams(sb: SupabaseClient) {
-  return check<Team[]>(await sb.from("teams").select("id, name, center").order("name"), "teams");
+  return check<Team[]>(
+    await sb.from("teams").select("id, team_number, name, center").order("team_number", { nullsFirst: false }).order("name"),
+    "teams",
+  );
 }
 
 export async function loadCourts(sb: SupabaseClient) {
