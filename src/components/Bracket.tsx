@@ -85,42 +85,56 @@ function MatchCard({ m }: { m: BracketMatchView }) {
   );
 }
 
+/** Connector line color and thickness, shared by every bracket line. */
+const LINE = "border-muted/50";
+
 /**
- * Rounds laid out left to right, scrolling sideways on phones. Each round's
- * column is vertically spaced so matches line up between their two feeders;
- * bracket lines are drawn with borders.
+ * Rounds laid out left to right, scrolling sideways on phones. Every column is
+ * the same height and splits it into equal cells, one per match, with the card
+ * centered in its cell. A match in the next round therefore sits exactly level
+ * with the gap between its two feeders, so the lines always meet:
+ * each card draws a stub out to the right and a vertical line to the edge of its
+ * cell, and the next card draws a stub in from the left at its middle.
  */
 export function Bracket({ rounds, champion }: { rounds: BracketRoundView[]; champion?: BracketTeam | null }) {
+  const last = rounds.length - 1;
+  const hasChampion = champion !== undefined;
   return (
     <div className="no-scrollbar -mx-4 overflow-x-auto px-4 pb-2">
       <div className="flex min-w-max gap-10">
         {rounds.map((round, r) => (
-          <section key={round.title} className="flex flex-col">
-            <h2 className="wordmark mb-5 text-3xl text-navy">{round.title}</h2>
-            <div className="flex flex-1 flex-col justify-around gap-6">
+          <section key={round.title} className="flex w-72 flex-col">
+            <h2 className="wordmark mb-2 text-3xl text-navy">{round.title}</h2>
+            <div className="flex flex-1 flex-col">
               {round.matches.map((m, i) => (
-                <div key={i} className="relative">
+                <div key={i} className="relative flex flex-1 items-center py-3">
+                  {r > 0 && <span aria-hidden className={cn("absolute top-1/2 right-full w-5 border-t-2", LINE)} />}
                   <MatchCard m={m} />
-                  {r < rounds.length - 1 && (
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "absolute left-full w-5 border-card-border",
-                        i % 2 === 0
-                          ? "top-1/2 h-[calc(50%+0.75rem)] rounded-tr-lg border-t-2 border-r-2"
-                          : "bottom-1/2 h-[calc(50%+0.75rem)] rounded-br-lg border-r-2 border-b-2",
-                      )}
-                    />
+                  {r < last && (
+                    <>
+                      <span aria-hidden className={cn("absolute top-1/2 left-full w-5 border-t-2", LINE)} />
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "absolute left-[calc(100%+1.25rem)] h-1/2 -translate-x-full border-r-2",
+                          LINE,
+                          i % 2 === 0 ? "top-1/2" : "bottom-1/2",
+                        )}
+                      />
+                    </>
+                  )}
+                  {r === last && hasChampion && (
+                    <span aria-hidden className={cn("absolute top-1/2 left-full w-10 border-t-2", LINE)} />
                   )}
                 </div>
               ))}
             </div>
           </section>
         ))}
-        {champion !== undefined && (
+        {hasChampion && (
           <section className="flex flex-col">
-            <h2 className="wordmark mb-5 text-3xl text-navy">Champion</h2>
-            <div className="flex flex-1 items-center">
+            <h2 className="wordmark mb-2 text-3xl text-navy">Champion</h2>
+            <div className="flex flex-1 items-center py-3">
               <div className="flex w-56 flex-col items-center gap-3 rounded-3xl border-2 border-orange bg-orange-soft p-6 text-center">
                 <TrophyIcon size={40} className="text-orange" />
                 <p className="text-lg font-extrabold text-orange">{champion ? champion.name : "To be decided"}</p>

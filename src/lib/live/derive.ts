@@ -194,18 +194,11 @@ export function groupAssignments<G extends Pick<GameRow, "status" | "slot_start"
 /** Tournament is in New England; render times the same on the server (UTC) and every phone. */
 export const TOURNAMENT_TZ = "America/New_York";
 const timeFmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: TOURNAMENT_TZ });
-const dayFmt = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: TOURNAMENT_TZ });
 
 export function formatSlotTime(iso: string | null | undefined): string {
   if (!iso) return "";
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : timeFmt.format(d);
-}
-
-export function formatSlotDay(iso: string | null | undefined): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : dayFmt.format(d);
 }
 
 export function officialNames(officials: Official[], duty: Duty) {

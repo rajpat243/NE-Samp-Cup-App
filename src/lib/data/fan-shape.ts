@@ -89,14 +89,9 @@ export function phaseLabel(s: DbStatus, period: number): string | null {
 const dateKeyFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TOURNAMENT_TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 const dateLabelFmt = new Intl.DateTimeFormat("en-US", { timeZone: TOURNAMENT_TZ, weekday: "long", month: "long", day: "numeric" });
 const timeFmt = new Intl.DateTimeFormat("en-US", { timeZone: TOURNAMENT_TZ, hour: "numeric", minute: "2-digit" });
-const shortDateFmt = new Intl.DateTimeFormat("en-US", { timeZone: TOURNAMENT_TZ, month: "short", day: "numeric" });
 
 export function formatTime(iso: string | null): string {
   return iso ? timeFmt.format(new Date(iso)) : "Time TBD";
-}
-
-export function formatShortDate(iso: string | null): string {
-  return iso ? shortDateFmt.format(new Date(iso)) : "";
 }
 
 export function toGameView(g: GameRow): GameView {
@@ -285,7 +280,7 @@ export function bracketFromGames(games: GameRow[]): { rounds: BracketRoundView[]
         top: isBye && !top ? BYE : top,
         bottom: isBye && !bottom ? BYE : bottom,
         court: g.court?.name,
-        time: g.slot_start ? `${formatShortDate(g.slot_start)} · ${formatTime(g.slot_start)}` : undefined,
+        time: g.slot_start ? formatTime(g.slot_start) : undefined,
         winner,
         // Only real matchups open a game page; byes and empty slots don't.
         gameId: top && bottom && !isBye ? g.id : undefined,

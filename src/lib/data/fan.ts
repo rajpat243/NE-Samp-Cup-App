@@ -31,7 +31,8 @@ export const listGameRows = cache(async (): Promise<GameRow[]> => {
 });
 
 export async function listGames(): Promise<GameView[]> {
-  return sortGames((await listGameRows()).map(toGameView));
+  // Playoff games with a team still to be decided stay off the list (the bracket shows them).
+  return sortGames((await listGameRows()).filter((g) => g.home_team_id && g.away_team_id).map(toGameView));
 }
 
 // ---------- Leaderboard ----------

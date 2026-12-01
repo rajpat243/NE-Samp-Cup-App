@@ -120,6 +120,8 @@ export async function loadAssignments(
   const courtName = new Map((courts ?? []).map((c) => [c.id, c.name]));
 
   const mine = (games ?? [])
+    // Playoff games show up only once both teams are known.
+    .filter((g) => g.home_team_id && g.away_team_id)
     .map((g) => ({ g, duties: dutiesFor(g, profileId, courtRows, gameRows) }))
     .filter(({ duties }) =>
       opts.all ? true : duties.some((d) => !opts.duties || opts.duties.includes(d)),

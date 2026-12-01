@@ -17,7 +17,7 @@ import {
 } from "@/lib/data/admin";
 import { reopenGame, voidStat } from "../actions";
 import { toneOf } from "../_lib/grid";
-import { fmtDayTime, TOURNAMENT_TZ } from "../_lib/time";
+import { fmtTime, TOURNAMENT_TZ } from "../_lib/time";
 
 const KIND_LABEL: Record<string, string> = {
   pts: "pts",
@@ -83,7 +83,7 @@ async function GameAdmin({ searchParams }: { searchParams: PageProps<"/admin/gam
       </Link>
       <Card className="space-y-4 p-5">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-          <span>{court?.name ?? "No court"}</span>·<span>{fmtDayTime(game.slot_start)}</span>
+          <span>{court?.name ?? "No court"}</span>·<span>{fmtTime(game.slot_start)}</span>
           {game.phase === "playoff" && <Chip className="px-2 py-0.5 text-xs">Playoff round {game.bracket_round}</Chip>}
           <span
             className={cn(

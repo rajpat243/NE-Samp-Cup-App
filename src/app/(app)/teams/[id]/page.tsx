@@ -92,7 +92,7 @@ async function Team({ params }: { params: Promise<{ id: string }> }) {
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
             {upcoming.map((g) => (
-              <FanGameCard key={g.id} g={g} showDate />
+              <FanGameCard key={g.id} g={g} />
             ))}
           </div>
         )}
@@ -103,7 +103,7 @@ async function Team({ params }: { params: Promise<{ id: string }> }) {
           <SectionTitle>Results</SectionTitle>
           <div className="grid gap-4 lg:grid-cols-2">
             {results.map((g) => (
-              <FanGameCard key={g.id} g={g} showDate />
+              <FanGameCard key={g.id} g={g} />
             ))}
           </div>
         </section>

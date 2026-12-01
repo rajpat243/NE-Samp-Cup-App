@@ -1,13 +1,12 @@
 import { GameCard } from "@/components/GameCard";
-import { formatShortDate, type GameView } from "@/lib/data/fan-shape";
+import type { GameView } from "@/lib/data/fan-shape";
 
 /** GameCard fed from a GameView, with team and game links. */
-export function FanGameCard({ g, showDate = false }: { g: GameView; showDate?: boolean }) {
+export function FanGameCard({ g }: { g: GameView }) {
   const teamHref = (id: string | null) => (id ? `/teams/${id}` : undefined);
-  const date = showDate && g.startsAt ? `${formatShortDate(g.startsAt)} • ` : "";
   return (
     <GameCard
-      time={`${date}${g.time}`}
+      time={g.time}
       court={g.court}
       status={g.status}
       detail={g.phaseLabel}
