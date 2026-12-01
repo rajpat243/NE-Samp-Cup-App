@@ -21,25 +21,37 @@ function Inline({ text }: { text: string }) {
  * width time column and a text column, so every event (and every menu item)
  * starts at the same x position whatever the width of its time label.
  */
+const TIME_CLASS =
+  "pt-px font-display text-[15px] leading-snug font-black tracking-tight whitespace-nowrap text-navy uppercase";
+
 function Timeline({ stops }: { stops: NonNullable<ReturnType<typeof parseTimeline>> }) {
   return (
     <ol className="relative ml-2.5 border-l-[3px] border-orange/70 pl-6">
       {stops.map((s, i) => (
-        <li key={i} className="relative grid grid-cols-[4.75rem_minmax(0,1fr)] gap-x-3 pb-6 last:pb-0">
+        <li key={i} className="relative grid grid-cols-[4.625rem_minmax(0,1fr)] gap-x-1.5 pb-6 last:pb-0">
           <span
             aria-hidden
             className="absolute top-1 -left-[34px] h-[18px] w-[18px] rounded-full border-[4px] border-orange bg-card"
           />
-          <span className="pt-px font-display text-[15px] leading-snug font-black tracking-tight whitespace-nowrap text-navy uppercase">
-            {s.time}
-          </span>
-          <div className="min-w-0">
-            {s.title && (
-              <p className="text-base leading-snug text-text">
+          {s.time ? (
+            <>
+              <span className={TIME_CLASS}>{s.time}</span>
+              <div className="min-w-0">
+                {s.title && (
+                  <p className="text-base leading-snug text-text">
+                    <Inline text={s.title} />
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            // A stop with no clock time ("All day") reads as the time itself.
+            s.title && (
+              <span className={`col-span-2 ${TIME_CLASS}`}>
                 <Inline text={s.title} />
-              </p>
-            )}
-          </div>
+              </span>
+            )
+          )}
           {/* Menu items sit under the whole row, starting at the left like before, not in the text column. */}
           {s.items.length > 0 && (
             <ul className={`col-span-2 space-y-1 ${s.title ? "mt-2" : ""}`}>
