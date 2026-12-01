@@ -34,7 +34,7 @@ async function PlayoffBracket() {
   const live = rows.some((g) => g.phase === "playoff" && g.status !== "scheduled" && g.status !== "final");
   return (
     <>
-      <LiveRefresher active={live} />
+      <LiveRefresher intervalMs={15_000} active={live} />
       {!revealed && (
         <p className="rounded-2xl bg-orange-soft px-4 py-3 text-center text-sm font-semibold text-orange">
           Admin preview. Members can&apos;t see the bracket until it&apos;s revealed.

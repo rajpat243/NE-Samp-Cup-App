@@ -387,3 +387,30 @@ export function parseTimeline(text: string): TimelineStop[] | null {
   }
   return timed ? stops : null;
 }
+
+// ---------- Live score updates on list pages ----------
+
+export type LiveRow = { id: string; status: DbStatus; period: number; home_score: number; away_score: number };
+
+/** Applies a fresh status and score from the database to a game card's view. */
+export function applyLiveRow(view: GameView, row: LiveRow): GameView {
+  const status = uiStatus(row.status);
+  const hasScore = status !== "upcoming";
+  return {
+    ...view,
+    status,
+    phaseLabel: status === "live" ? phaseLabel(row.status, row.period) : null,
+    home: { ...view.home, score: hasScore ? row.home_score : null },
+    away: { ...view.away, score: hasScore ? row.away_score : null },
+  };
+}
+
+/** Games page order: live (and under review) first, then upcoming soonest first, then results newest first. */
+export function sectionGames(games: GameView[]) {
+  const sorted = sortGames(games);
+  return {
+    live: sorted.filter((g) => g.status === "live" || g.status === "review"),
+    upcoming: sorted.filter((g) => g.status === "upcoming"),
+    final: sorted.filter((g) => g.status === "final").reverse(),
+  };
+}

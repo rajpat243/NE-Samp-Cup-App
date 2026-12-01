@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { GamesList } from "./GamesList";
 import { PageTitle } from "@/components/ui";
-import { LiveRefresher } from "@/components/fan/LiveRefresher";
 import { listGames } from "@/lib/data/fan";
 import { getCurrentMember } from "@/lib/member";
 
@@ -40,7 +39,6 @@ async function Games() {
   return (
     <>
       {member?.role === "admin" && <TvDisplayLink />}
-      <LiveRefresher active={games.some((g) => g.status === "live" || g.status === "review")} />
       <GamesList games={games} myTeamId={member?.team?.id ?? null} />
     </>
   );

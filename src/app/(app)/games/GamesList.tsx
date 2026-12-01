@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { FilterSheet } from "@/components/FilterSheet";
 import { CalendarIcon, SearchIcon } from "@/components/icons";
 import { EmptyState, cn } from "@/components/ui";
 import { FanGameCard } from "@/components/fan/FanGameCard";
-import { filterGames, groupByDate, type GameView, type StatusFilter } from "@/lib/data/fan-shape";
+import { useLiveScores } from "@/components/fan/useLiveScores";
+import { useScrollMemory, useSessionState } from "@/components/fan/usePageMemory";
+import { filterGames, sectionGames, type GameView, type StatusFilter } from "@/lib/data/fan-shape";
 
 const STATUS_OPTIONS = [
   { value: "all" as const, label: "All Games" },
@@ -15,11 +16,20 @@ const STATUS_OPTIONS = [
 ];
 
 export function GamesList({ games, myTeamId }: { games: GameView[]; myTeamId: string | null }) {
-  const [status, setStatus] = useState<StatusFilter>("all");
-  const [query, setQuery] = useState("");
-  const [mine, setMine] = useState(false);
+  // Filters and scroll position survive opening a game and coming back.
+  const [status, setStatus] = useSessionState<StatusFilter>("games:status", "all");
+  const [query, setQuery] = useSessionState("games:query", "");
+  const [mine, setMine] = useSessionState("games:mine", false);
+  const live = useLiveScores(games);
+  useScrollMemory("games:scroll", true);
 
-  const groups = groupByDate(filterGames(games, { status, query, teamId: mine ? myTeamId : null }));
+  const shown = filterGames(live, { status, query, teamId: mine ? myTeamId : null });
+  const sections = sectionGames(shown);
+  const groups = [
+    { key: "live", title: "Live now", games: sections.live },
+    { key: "upcoming", title: "Upcoming", games: sections.upcoming },
+    { key: "final", title: "Results", games: sections.final },
+  ].filter((g) => g.games.length);
 
   return (
     <div className="space-y-5">
@@ -61,8 +71,11 @@ export function GamesList({ games, myTeamId }: { games: GameView[]; myTeamId: st
         />
       ) : (
         groups.map((group) => (
-          <section key={group.dateKey} className="space-y-4">
-            <h2 className="text-2xl font-bold text-navy">{group.dateLabel}</h2>
+          <section key={group.key} className="space-y-4">
+            <h2 className="flex items-center gap-2 text-2xl font-bold text-navy">
+              {group.key === "live" && <span aria-hidden className="h-2.5 w-2.5 animate-pulse rounded-full bg-live" />}
+              {group.title}
+            </h2>
             <div className="grid gap-4 lg:grid-cols-2">
               {group.games.map((g) => (
                 <FanGameCard key={g.id} g={g} />

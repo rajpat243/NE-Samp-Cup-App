@@ -12,6 +12,7 @@ import { Greeting } from "@/components/Greeting";
 import { ContentText } from "@/components/fan/ContentText";
 import { FanGameCard } from "@/components/fan/FanGameCard";
 import { teamBadge, type AnnouncementView, type GameView } from "@/lib/data/fan-shape";
+import { useLiveScores } from "@/components/fan/useLiveScores";
 
 type Tab = "team" | "events" | "food" | "profile";
 
@@ -63,7 +64,8 @@ type Props = {
   announcements: AnnouncementView[];
 };
 
-export function HomeDashboard({ member, myGames, eventSchedule, foodMenu, announcements }: Props) {
+export function HomeDashboard({ member, myGames: initialGames, eventSchedule, foodMenu, announcements }: Props) {
+  const myGames = useLiveScores(initialGames);
   const [tab, setTab] = useState<Tab>("team");
   const team = member?.team ?? null;
   const assignment = member ? ASSIGNMENTS[member.role] : undefined;
