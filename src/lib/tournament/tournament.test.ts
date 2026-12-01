@@ -216,9 +216,8 @@ describe("clock and rules", () => {
   });
 
   it("goes to overtime on a tie, repeatedly", () => {
-    expect(nextPhase("half2", 20, 20)).toBe("ot_shootaround");
-    expect(nextPhase("ot_shootaround", 20, 20)).toBe("overtime");
-    expect(nextPhase("overtime", 24, 24)).toBe("ot_shootaround");
+    expect(nextPhase("half2", 20, 20)).toBe("overtime");
+    expect(nextPhase("overtime", 24, 24)).toBe("overtime");
     expect(nextPhase("overtime", 26, 24)).toBe("review");
     expect(nextPhase("half2", 30, 20)).toBe("review");
   });
