@@ -4,6 +4,7 @@
  *   npm run import:teams -- data/teams.xlsx [--dry-run]
  *
  * Columns: team_number, team_name, center, player1, player2, player3, player4
+ * ("Player 1 BKMS ID" style headers work too; player name columns are ignored)
  * (BKMS IDs; player4 optional). Teams are matched by team_number (1..N), so a
  * team can be renamed by changing team_name and running the import again; the
  * name is only what the app shows. The file is the source of truth for the teams it lists:
