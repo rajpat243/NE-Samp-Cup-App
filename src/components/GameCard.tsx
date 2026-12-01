@@ -105,7 +105,7 @@ export function GameCard({ time, court, status, home, away, players, detail, hre
           href={href}
           className="flex items-center justify-between border-t border-card-border py-3.5 font-bold text-navy"
         >
-          {status === "live" ? "Watch live" : status === "final" || status === "review" ? "Box score" : "Game details"}
+          {status === "live" ? "Follow live" : status === "final" || status === "review" ? "Box score" : "Game details"}
           <ChevronDownIcon className="-rotate-90" size={20} />
         </Link>
       )}

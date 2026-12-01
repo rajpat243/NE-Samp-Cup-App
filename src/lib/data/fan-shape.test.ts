@@ -247,3 +247,29 @@ describe("parseTimeline", () => {
     expect(parseTimeline("## Breakfast\n- Poha\n- Chai")).toBeNull();
   });
 });
+
+describe("games page order and live updates", () => {
+  it("puts live and under review first, then upcoming soonest first, then results newest first", async () => {
+    const { sectionGames } = await import("./fan-shape");
+    const views = [
+      game({ id: "f1", status: "final", slot_start: "2027-01-18T15:30:00Z" }),
+      game({ id: "f2", status: "final", slot_start: "2027-01-18T15:50:00Z" }),
+      game({ id: "l1", status: "half2", slot_start: "2027-01-18T16:10:00Z" }),
+      game({ id: "r1", status: "review", slot_start: "2027-01-18T16:10:00Z" }),
+      game({ id: "u2", slot_start: "2027-01-18T16:50:00Z" }),
+      game({ id: "u1", slot_start: "2027-01-18T16:30:00Z" }),
+    ].map(toGameView);
+    const s = sectionGames(views);
+    expect(s.live.map((g) => g.id).sort()).toEqual(["l1", "r1"]);
+    expect(s.upcoming.map((g) => g.id)).toEqual(["u1", "u2"]);
+    expect(s.final.map((g) => g.id)).toEqual(["f2", "f1"]);
+  });
+  it("applies a fresh score and status to a card", async () => {
+    const { applyLiveRow } = await import("./fan-shape");
+    const v = toGameView(game({ id: "g", status: "scheduled" }));
+    const next = applyLiveRow(v, { id: "g", status: "half1", period: 1, home_score: 4, away_score: 2 });
+    expect(next.status).toBe("live");
+    expect(next.phaseLabel).toBe("1st half");
+    expect([next.home.score, next.away.score]).toEqual([4, 2]);
+  });
+});

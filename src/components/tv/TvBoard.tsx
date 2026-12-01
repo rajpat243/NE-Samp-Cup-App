@@ -380,7 +380,7 @@ function GameCard({
           />
           <div className="flex flex-col items-center text-center">
             <span className="font-bold tracking-wider whitespace-nowrap uppercase" style={{ fontSize: "5.2cqmin", color: MUTED }}>
-              {review ? "Final score check" : periodLabel(g.status, g.period)}
+              {review ? "Under review" : periodLabel(g.status, g.period)}
             </span>
             {!review && (
               <span
