@@ -6,9 +6,9 @@ export type RevealTeam = { seed: number; name: string; center: string; record: s
 
 /** Medal colors for the podium: gold, silver, bronze. */
 const MEDALS = {
-  1: { label: "Gold", fill: "linear-gradient(180deg, #ffe17a 0%, #f2b824 55%, #b8860b 100%)", text: "#3b2a00", ring: "#f5c542" },
-  2: { label: "Silver", fill: "linear-gradient(180deg, #f4f7fb 0%, #c3ccd8 55%, #8a96a8 100%)", text: "#1c2533", ring: "#cfd7e2" },
-  3: { label: "Bronze", fill: "linear-gradient(180deg, #f3b27a 0%, #cd7f32 55%, #8a4f1c 100%)", text: "#2e1704", ring: "#d98c45" },
+  1: { fill: "linear-gradient(180deg, #ffe17a 0%, #f2b824 55%, #b8860b 100%)", text: "#3b2a00", ring: "#f5c542" },
+  2: { fill: "linear-gradient(180deg, #f4f7fb 0%, #c3ccd8 55%, #8a96a8 100%)", text: "#1c2533", ring: "#cfd7e2" },
+  3: { fill: "linear-gradient(180deg, #f3b27a 0%, #cd7f32 55%, #8a4f1c 100%)", text: "#2e1704", ring: "#d98c45" },
 } as const;
 
 const ORANGE = "#f47b20";
@@ -192,12 +192,6 @@ function PodiumStep({ seed, team, shown }: { seed: 1 | 2 | 3; team: RevealTeam; 
       <div className="flex flex-col items-center text-center" style={{ minHeight: "16vh", justifyContent: "flex-end", paddingBottom: "1.6vh" }}>
         {shown ? (
           <div key="shown" className="rv-pop w-full">
-            <p
-              className="font-bold tracking-[0.25em] uppercase"
-              style={{ color: medal.ring, fontSize: "clamp(11px, 1.7vh, 22px)" }}
-            >
-              {medal.label}
-            </p>
             <FitText
               text={team.name}
               maxVh={seed === 1 ? 4.4 : 3.4}
