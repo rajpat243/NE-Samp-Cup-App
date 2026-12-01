@@ -12,7 +12,8 @@
     "import:teams": "tsx scripts/import-teams.ts",
     "assign:courts": "tsx scripts/assign-courts.ts",
     "seed:test": "tsx scripts/seed-test-event.ts",
-    "reset:test": "tsx scripts/reset-test-event.ts"
+    "reset:test": "tsx scripts/reset-test-event.ts",
+    "load:test": "tsx scripts/load/run.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
