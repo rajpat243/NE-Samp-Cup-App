@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PlayoffControls } from "@/components/admin/PlayoffControls";
+import { PlayoffGameScheduler } from "@/components/admin/PlayoffGameScheduler";
 import { AdminSkeleton, AdminsOnly, Section, STATUS_LABEL, teamAbbr } from "@/components/admin/shared";
 import { TrophyIcon } from "@/components/icons";
 import { Avatar, Card, Chip, cn } from "@/components/ui";
@@ -8,18 +9,22 @@ import { getAdminContext, loadCourts, loadGames, loadSettings, loadTeams, type G
 import { seedOrder } from "@/lib/tournament/playoffs";
 import { computeStandings } from "@/lib/tournament/standings";
 import { isBye, roundName, rowWinner, syncBracket } from "../_lib/bracket";
-import { fmtTime } from "../_lib/time";
+import { fmtTime, toEasternInput } from "../_lib/time";
 
 function MatchCard({
   g,
   name,
   seed,
   court,
+  courts,
+  day,
 }: {
   g: GameRow;
   name: (id: string | null) => string;
   seed: (id: string | null) => number | null;
   court: string | null;
+  courts: { id: number; name: string }[];
+  day: string;
 }) {
   const row = {
     bracket_round: g.bracket_round ?? 0,
@@ -66,6 +71,17 @@ function MatchCard({
           </Link>
         )}
       </div>
+      {!bye && g.status === "scheduled" && g.home_team_id && g.away_team_id && (
+        <div className="border-t border-card-border px-3 py-2 text-xs">
+          <PlayoffGameScheduler
+            gameId={g.id}
+            courts={courts}
+            courtId={g.court_id}
+            day={day}
+            time={toEasternInput(g.slot_start).slice(11)}
+          />
+        </div>
+      )}
     </Card>
   );
 }
@@ -84,6 +100,9 @@ async function Playoffs() {
   const name = (id: string | null) => (id ? (teamName.get(id) ?? "Unknown team") : "TBD");
   const courtName = new Map(courts.map((c) => [c.id, c.name]));
   const unfinished = regular.filter((g) => g.status !== "final").length;
+  // Tournament date for single game scheduling: taken from any scheduled game.
+  const anySlot = [...playoff, ...regular].find((g) => g.slot_start)?.slot_start ?? null;
+  const eventDay = anySlot ? toEasternInput(anySlot).slice(0, 10) : "2027-01-18";
 
   const rows = playoff.map((g) => ({
     bracket_round: g.bracket_round ?? 0,
@@ -176,6 +195,8 @@ async function Playoffs() {
                       name={name}
                       seed={(id) => (id ? (seedOf.get(id) ?? null) : null)}
                       court={g.court_id ? (courtName.get(g.court_id) ?? null) : null}
+                      courts={courts}
+                      day={eventDay}
                     />
                   ))}
               </div>

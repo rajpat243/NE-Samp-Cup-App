@@ -327,6 +327,13 @@ function ClockPanel({
     const g = await call<GameRow>(`to-${team.id}`, "call_timeout", { p_game: game.id, p_team: team.id });
     if (g) onGame(g);
   }
+  async function undoTimeout(team: TeamSide) {
+    const g = await call<GameRow>(`undo-${team.id}`, "undo_timeout", { p_game: game.id, p_team: team.id });
+    if (g) {
+      onGame(g);
+      push(`Timeout undone. ${team.name} gets it back.`, "info");
+    }
+  }
   async function endTimeout() {
     const g = await call<GameRow>("end-timeout", "end_timeout", { p_game: game.id });
     if (g) onGame(g);
@@ -392,6 +399,17 @@ function ClockPanel({
                 >
                   {busy === `to-${t.id}` ? "…" : `Timeout (${left} left)`}
                 </BigButton>
+                {used > 0 && (
+                  <button
+                    type="button"
+                    data-testid={`undo-timeout-${t.id}`}
+                    disabled={locked || busy !== null}
+                    onClick={() => confirm.ask(`undo-${t.id}`, () => undoTimeout(t))}
+                    className="w-full text-xs font-semibold text-orange underline disabled:opacity-50"
+                  >
+                    {busy === `undo-${t.id}` ? "…" : confirm.armed === `undo-${t.id}` ? "Tap again to undo" : "Undo timeout"}
+                  </button>
+                )}
                 <p className="text-xs text-muted">
                   Team fouls: <span className="font-bold text-text tabular-nums">{fouls}</span>
                 </p>
@@ -419,9 +437,6 @@ function ClockPanel({
           >
             {busy === "advance" ? "…" : confirm.armed === "advance" ? `Tap again: ${label}` : label}
           </BigButton>
-          {game.status === "shootaround" && (
-            <p className="text-center text-xs text-muted">Both teams agree? Skip the rest of the shoot around.</p>
-          )}
           {playing && remaining === 0 && (
             <p className="text-center text-sm font-bold text-orange">Time is up. {label}.</p>
           )}
@@ -503,8 +518,11 @@ export function ScorekeeperConsole({
   const { push, view } = useToasts();
   const { busy, call } = useRpc(push);
 
-  const tabs: Tab[] = isAdmin ? ["stats", "clock"] : (["stats", "clock"] as Tab[]).filter((t) => duties.includes(t));
-  const [tab, setTab] = useState<Tab>(tabs[0] ?? "stats");
+  // Any scorekeeper can keep stats and run the clock; the two keepers on a
+  // court pick a side here and either can fix the other's mistakes.
+  const keeper = isAdmin || duties.includes("stats") || duties.includes("clock");
+  const tabs: Tab[] = keeper ? ["stats", "clock"] : [];
+  const [tab, setTab] = useState<Tab>(duties.includes("clock") && !duties.includes("stats") ? "clock" : "stats");
   const game = live.game;
   const final = game.status === "final";
   const locked = final;

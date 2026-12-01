@@ -113,19 +113,17 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
 select tests.expect_fail($$select public.record_stat('22222222-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'pts', 2)$$, '42501');
 reset role;
 
--- ---------- 3. stats keeper cannot run the clock; nothing before tip off ----------
+-- ---------- 3. nothing before tip off ----------
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
 select tests.expect_fail($$select public.record_stat('22222222-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'pts', 2)$$, '55000');
-select tests.expect_fail($$select public.advance_phase('22222222-0000-0000-0000-000000000001')$$, '42501');
 reset role;
 
 -- ---------- 4. clock keeper runs the game ----------
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
-select tests.eq((select status::text from public.advance_phase('22222222-0000-0000-0000-000000000001')), 'shootaround', 'start game goes to shoot around');
-select tests.eq((select clock_remaining_ms::text from public.games where id = '22222222-0000-0000-0000-000000000001'), '60000', 'shoot around is 1:00');
-select tests.eq((select status::text || ':' || period from public.advance_phase('22222222-0000-0000-0000-000000000001')), 'half1:1', 'skip shoot around into first half');
+select tests.eq((select status::text || ':' || period from public.advance_phase('22222222-0000-0000-0000-000000000001')), 'half1:1', 'start game goes straight to the first half');
+select tests.eq((select clock_remaining_ms::text from public.games where id = '22222222-0000-0000-0000-000000000001'), '420000', 'first half is 7:00');
 select tests.eq((select clock_running::text from public.clock_start('22222222-0000-0000-0000-000000000001')), 'true', 'clock starts');
 select tests.eq((select clock_running::text from public.clock_pause('22222222-0000-0000-0000-000000000001')), 'false', 'clock pauses');
 select tests.expect_fail($$select public.clock_set('22222222-0000-0000-0000-000000000001', 999999)$$, '22023');
@@ -134,9 +132,11 @@ select public.clock_start('22222222-0000-0000-0000-000000000001');
 select tests.eq((select (home_timeouts_used::text || ':' || clock_running::text) from public.call_timeout('22222222-0000-0000-0000-000000000001', '11111111-0000-0000-0000-00000000000a')), '1:false', 'timeout used and clock paused');
 select tests.expect_fail($$select public.call_timeout('22222222-0000-0000-0000-000000000001', '11111111-0000-0000-0000-00000000000a')$$, '55000');
 select tests.eq((select (timeout_team_id::text || ':' || (timeout_started_at is not null)::text) from public.games where id = '22222222-0000-0000-0000-000000000001'), '11111111-0000-0000-0000-00000000000a:true', 'timeout team and start time recorded for everyone');
+select tests.eq((select home_timeouts_used::text || ':' || (timeout_started_at is null)::text from public.undo_timeout('22222222-0000-0000-0000-000000000001', '11111111-0000-0000-0000-00000000000a')), '0:true', 'undo gives the timeout back and ends the countdown');
+select tests.expect_fail($$select public.undo_timeout('22222222-0000-0000-0000-000000000001', '11111111-0000-0000-0000-00000000000a')$$, '55000');
+select public.call_timeout('22222222-0000-0000-0000-000000000001', '11111111-0000-0000-0000-00000000000a');
 select tests.eq((select (timeout_started_at is null)::text from public.clock_start('22222222-0000-0000-0000-000000000001')), 'true', 'restarting the clock ends the timeout');
 select public.clock_pause('22222222-0000-0000-0000-000000000001');
-select tests.expect_fail($$select public.record_stat('22222222-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'pts', 2)$$, '42501');
 reset role;
 
 -- player cannot end a timeout
@@ -240,7 +240,9 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
 select tests.eq(public.is_game_official('22222222-0000-0000-0000-0000000000f1', 'clock')::text, 'true', 'lone keeper on a court can run the clock');
 select tests.eq(public.is_game_official('22222222-0000-0000-0000-0000000000f1', 'stats')::text, 'true', 'lone keeper keeps the stats seat');
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
-select tests.eq(public.is_game_official('22222222-0000-0000-0000-000000000001', 'clock')::text, 'false', 'with both seats filled, the stats keeper cannot run the clock');
+select tests.eq(public.is_game_official('22222222-0000-0000-0000-000000000001', 'clock')::text, 'true', 'any scorekeeper on the crew can run the clock');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
+select tests.eq(public.is_game_official('22222222-0000-0000-0000-000000000001', 'stats')::text, 'true', 'any scorekeeper on the crew can keep stats');
 reset role;
 
 -- ---------- playoff winners move into the next round on their own ----------

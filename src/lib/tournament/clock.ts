@@ -1,6 +1,6 @@
 /**
  * Game flow from the official NE Samp Cup 2027 rules:
- * 1:00 shoot around (skippable), two 7:00 halves, 2:00 halftime.
+ * Two 7:00 halves (no pregame shoot around), 2:00 halftime.
  * Tied after regulation: 1:00 shoot around, then 2:00 overtime, repeated.
  */
 export type Phase =
@@ -60,8 +60,7 @@ export function isStopClockTime(phase: Phase, remainingMs: number): boolean {
 /** Next phase when the current one ends. Ties after half2 or overtime go to more overtime. */
 export function nextPhase(phase: Phase, homeScore: number, awayScore: number): Phase {
   switch (phase) {
-    case "scheduled":
-      return "shootaround";
+    case "scheduled": // no pregame shoot around: games start straight into the 1st half
     case "shootaround":
       return "half1";
     case "half1":

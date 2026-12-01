@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { Leaderboard } from "./Leaderboard";
 import { PageTitle } from "@/components/ui";
-import { listLeaderRows } from "@/lib/data/fan";
+import { listLeaderSets } from "@/lib/data/fan";
 
 async function Board() {
-  return <Leaderboard rows={await listLeaderRows()} />;
+  return <Leaderboard sets={await listLeaderSets()} />;
 }
 
 export default function LeadersPage() {

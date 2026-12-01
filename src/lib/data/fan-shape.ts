@@ -190,6 +190,53 @@ export type LeaderRow = {
   stl: number;
   blk: number;
 };
+export type LeaderScope = "regular" | "all" | "playoff";
+export type LeaderSets = Record<LeaderScope, LeaderRow[]>;
+export type PlayerGameRow = { game_id: string; player_id: string; team_id: string | null; pts: number; reb: number; stl: number; blk: number };
+
+/**
+ * Per game stat lines summed per player, three ways: regular season only,
+ * regular season plus playoffs, playoffs only. `phaseOf` maps a game id to its
+ * phase; lines for games the viewer can't see (unknown phase) are skipped.
+ */
+export function leaderSets(
+  lines: PlayerGameRow[],
+  phaseOf: Map<string, "regular" | "playoff">,
+  names: Map<string, string>,
+  teamNames: Map<string, string>,
+): LeaderSets {
+  const build = (keep: (phase: "regular" | "playoff") => boolean): LeaderRow[] => {
+    const byPlayer = new Map<string, LeaderRow>();
+    const gamesOf = new Map<string, Set<string>>();
+    for (const l of lines) {
+      const phase = phaseOf.get(l.game_id);
+      if (!phase || !keep(phase)) continue;
+      const row = byPlayer.get(l.player_id) ?? {
+        playerId: l.player_id,
+        name: names.get(l.player_id) ?? "Player",
+        teamId: l.team_id,
+        teamName: (l.team_id && teamNames.get(l.team_id)) || "",
+        games: 0,
+        pts: 0,
+        reb: 0,
+        stl: 0,
+        blk: 0,
+      };
+      const ids = gamesOf.get(l.player_id) ?? new Set<string>();
+      ids.add(l.game_id);
+      gamesOf.set(l.player_id, ids);
+      row.games = ids.size;
+      row.pts += l.pts;
+      row.reb += l.reb;
+      row.stl += l.stl;
+      row.blk += l.blk;
+      byPlayer.set(l.player_id, row);
+    }
+    return [...byPlayer.values()];
+  };
+  return { regular: build((p) => p === "regular"), all: build(() => true), playoff: build((p) => p === "playoff") };
+}
+
 export type RankedLeader = LeaderRow & { rank: number; value: number };
 
 /**

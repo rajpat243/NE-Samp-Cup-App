@@ -21,8 +21,8 @@ export type CourtView = { id: number; name: string; crew: CourtCrew; games: numb
 const SLOTS: { key: keyof CourtCrew; label: string; prefer: MemberRole[] }[] = [
   { key: "ref1", label: "Referee 1", prefer: ["referee", "admin"] },
   { key: "ref2", label: "Referee 2", prefer: ["referee", "admin"] },
-  { key: "stats", label: "Stats keeper", prefer: ["scorekeeper", "admin"] },
-  { key: "clock", label: "Clock keeper", prefer: ["scorekeeper", "admin"] },
+  { key: "stats", label: "Scorekeeper 1", prefer: ["scorekeeper", "admin"] },
+  { key: "clock", label: "Scorekeeper 2", prefer: ["scorekeeper", "admin"] },
 ];
 
 function CrewEditor({ court, officials, courtName }: { court: CourtView; officials: Official[]; courtName: (id: number) => string }) {

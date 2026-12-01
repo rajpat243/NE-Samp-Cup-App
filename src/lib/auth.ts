@@ -20,6 +20,7 @@ export function bkmsEmail(raw: unknown): string {
 /** Which roles may open each restricted section. Admins can open everything. */
 export const ROLE_GATES: { prefix: string; roles: MemberRole[] }[] = [
   { prefix: "/admin", roles: ["admin"] },
+  { prefix: "/standings-reveal", roles: ["admin"] },
   { prefix: "/scorekeeper", roles: ["scorekeeper", "admin"] },
   { prefix: "/referee", roles: ["referee", "admin"] },
 ];

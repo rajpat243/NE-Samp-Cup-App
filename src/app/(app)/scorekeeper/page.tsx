@@ -17,7 +17,8 @@ async function Assignments() {
       </p>
       <AssignmentList
         games={games}
-        hrefFor={(g) => `/scorekeeper/${g.id}`}
+        hrefTemplate="/scorekeeper/{id}"
+        searchable={isAdmin}
         emptyMessage="You don't have any scorekeeping assignments yet."
       />
     </>

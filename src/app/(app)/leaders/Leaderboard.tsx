@@ -5,7 +5,7 @@ import { useState } from "react";
 import { FilterSheet } from "@/components/FilterSheet";
 import { TrophyIcon } from "@/components/icons";
 import { Card, EmptyState, cn } from "@/components/ui";
-import { rankLeaders, type LeaderRow, type LeaderStat } from "@/lib/data/fan-shape";
+import { rankLeaders, type LeaderScope, type LeaderSets, type LeaderStat } from "@/lib/data/fan-shape";
 
 const STAT_OPTIONS = [
   { value: "pts" as const, label: "Points" },
@@ -14,23 +14,31 @@ const STAT_OPTIONS = [
   { value: "blk" as const, label: "Blocks" },
 ];
 
+const SCOPE_OPTIONS = [
+  { value: "regular" as const, label: "Regular season" },
+  { value: "all" as const, label: "Regular season + playoffs" },
+  { value: "playoff" as const, label: "Playoffs only" },
+];
+
 const SHORT: Record<LeaderStat, string> = { pts: "PTS", reb: "REB", stl: "STL", blk: "BLK" };
 
 /** Gold, silver, bronze ring for the top three. */
 const MEDAL = ["bg-orange text-white", "bg-avatar text-avatar-text", "bg-orange-soft text-orange"];
 
-export function Leaderboard({ rows }: { rows: LeaderRow[] }) {
+export function Leaderboard({ sets }: { sets: LeaderSets }) {
   const [stat, setStat] = useState<LeaderStat>("pts");
-  const ranked = rankLeaders(rows, stat);
+  const [scope, setScope] = useState<LeaderScope>("all");
+  const ranked = rankLeaders(sets[scope], stat);
 
   return (
     <div className="space-y-5">
-      <div className="sm:max-w-xs">
+      <div className="grid gap-3 sm:grid-cols-2 sm:max-w-2xl">
         <FilterSheet label="Stat" options={STAT_OPTIONS} value={stat} onChange={setStat} />
+        <FilterSheet label="Games" options={SCOPE_OPTIONS} value={scope} onChange={setScope} />
       </div>
 
       {ranked.length === 0 ? (
-        <EmptyState icon={<TrophyIcon size={56} />} message="No rankings available yet." />
+        <EmptyState icon={<TrophyIcon size={56} />} message={scope === "playoff" ? "No playoff stats yet." : "No rankings available yet."} />
       ) : (
         <Card className="overflow-hidden">
           <div className="grid grid-cols-[2.5rem_1fr_auto_auto] items-center gap-x-3 border-b border-card-border px-4 py-3 text-xs font-semibold tracking-wider text-muted uppercase sm:px-6">

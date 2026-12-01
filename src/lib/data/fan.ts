@@ -7,6 +7,7 @@ import { cache } from "react";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import {
   bracketFromGames,
+  leaderSets,
   shortName,
   sortGames,
   teamRecord,
@@ -14,7 +15,8 @@ import {
   type AnnouncementView,
   type GameRow,
   type GameView,
-  type LeaderRow,
+  type LeaderSets,
+  type PlayerGameRow,
 } from "./fan-shape";
 
 const GAME_SELECT =
@@ -37,39 +39,26 @@ export async function listGames(): Promise<GameView[]> {
 
 // ---------- Leaderboard ----------
 
-type TotalsRow = { player_id: string; team_id: string | null; games: number; pts: number; reb: number; stl: number; blk: number };
 type NameRow = { id: string; first_name: string; last_name: string };
 type TeamNameRow = { id: string; name: string };
 
-export async function listLeaderRows(): Promise<LeaderRow[]> {
+export async function listLeaderSets(): Promise<LeaderSets> {
+  const empty: LeaderSets = { regular: [], all: [], playoff: [] };
   const supabase = await createSupabaseServer();
-  if (!supabase) return [];
-  const [totals, profiles, teams] = await Promise.all([
-    supabase.from("player_totals").select("player_id, team_id, games, pts, reb, stl, blk").returns<TotalsRow[]>(),
+  if (!supabase) return empty;
+  const [lines, games, profiles, teams] = await Promise.all([
+    supabase.from("player_game_stats").select("game_id, player_id, team_id, pts, reb, stl, blk").returns<PlayerGameRow[]>(),
+    supabase.from("games").select("id, phase").returns<{ id: string; phase: "regular" | "playoff" }[]>(),
     supabase.from("profiles").select("id, first_name, last_name").returns<NameRow[]>(),
     supabase.from("teams").select("id, name").returns<TeamNameRow[]>(),
   ]);
-  if (totals.error) throw new Error(`Could not load stats: ${totals.error.message}`);
-  const names = new Map((profiles.data ?? []).map((p) => [p.id, shortName(p.first_name, p.last_name)]));
-  const teamNames = new Map((teams.data ?? []).map((t) => [t.id, t.name]));
-
-  // A player could have rows under two teams if moved mid tournament: merge them.
-  const byPlayer = new Map<string, LeaderRow>();
-  for (const t of totals.data ?? []) {
-    const prev = byPlayer.get(t.player_id);
-    byPlayer.set(t.player_id, {
-      playerId: t.player_id,
-      name: names.get(t.player_id) ?? "Player",
-      teamId: t.team_id,
-      teamName: (t.team_id && teamNames.get(t.team_id)) || "",
-      games: (prev?.games ?? 0) + t.games,
-      pts: (prev?.pts ?? 0) + t.pts,
-      reb: (prev?.reb ?? 0) + t.reb,
-      stl: (prev?.stl ?? 0) + t.stl,
-      blk: (prev?.blk ?? 0) + t.blk,
-    });
-  }
-  return [...byPlayer.values()];
+  if (lines.error) throw new Error(`Could not load stats: ${lines.error.message}`);
+  return leaderSets(
+    lines.data ?? [],
+    new Map((games.data ?? []).map((g) => [g.id, g.phase])),
+    new Map((profiles.data ?? []).map((p) => [p.id, shortName(p.first_name, p.last_name)])),
+    new Map((teams.data ?? []).map((t) => [t.id, t.name])),
+  );
 }
 
 // ---------- Playoffs ----------

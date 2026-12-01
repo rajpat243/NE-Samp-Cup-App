@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { buttonCls } from "@/components/admin/styles";
 import { AdminSkeleton, AdminsOnly, Section, teamAbbr } from "@/components/admin/shared";
 import { Avatar, Card, cn, EmptyState } from "@/components/ui";
 import { getAdminContext, loadGames, loadTeams } from "@/lib/data/admin";
@@ -30,6 +31,14 @@ async function Standings() {
       <p className="text-sm font-semibold text-text">
         {finals.length} of {games.length} regular season games final{left ? ` · ${left} to go` : ""}
       </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <a href="/standings-reveal" target="_blank" rel="noopener" className={buttonCls("primary", "md")}>
+          Launch standings reveal
+        </a>
+        <p className="text-xs text-muted">
+          Opens a full screen page to cast to the TV. Each click reveals the next team, from 16 up to 1.
+        </p>
+      </div>
       {!teams.length ? (
         <EmptyState message="No teams yet." />
       ) : (

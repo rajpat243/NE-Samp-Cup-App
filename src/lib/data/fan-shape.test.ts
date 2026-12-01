@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BYE,
   bracketFromGames,
+  leaderSets,
   filterGames,
   groupByDate,
   latestUndismissed,
@@ -287,5 +288,30 @@ describe("bracket links", () => {
     expect(live.gameId).toBe("g0");
     expect(live.status).toBe("live");
     expect(bye.gameId).toBeUndefined();
+  });
+});
+
+describe("leaderSets", () => {
+  const line = (game_id: string, player_id: string, pts: number) => ({ game_id, player_id, team_id: "t1", pts, reb: 1, stl: 0, blk: 0 });
+  const phaseOf = new Map<string, "regular" | "playoff">([
+    ["r1", "regular"],
+    ["r2", "regular"],
+    ["p1", "playoff"],
+  ]);
+  const sets = leaderSets(
+    [line("r1", "a", 10), line("r2", "a", 6), line("p1", "a", 20), line("p1", "b", 4), line("hidden", "b", 99)],
+    phaseOf,
+    new Map([["a", "A. Patel"]]),
+    new Map([["t1", "Team 1"]]),
+  );
+  it("splits totals by regular season, everything and playoffs", () => {
+    const a = (rows: typeof sets.all) => rows.find((r) => r.playerId === "a");
+    expect(a(sets.regular)).toMatchObject({ pts: 16, games: 2, reb: 2, name: "A. Patel", teamName: "Team 1" });
+    expect(a(sets.all)).toMatchObject({ pts: 36, games: 3 });
+    expect(a(sets.playoff)).toMatchObject({ pts: 20, games: 1 });
+  });
+  it("skips games the viewer can't see", () => {
+    expect(sets.regular.find((r) => r.playerId === "b")).toBeUndefined();
+    expect(sets.all.find((r) => r.playerId === "b")).toMatchObject({ pts: 4, games: 1 });
   });
 });
