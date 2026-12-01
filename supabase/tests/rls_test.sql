@@ -183,8 +183,7 @@ select public.record_stat('22222222-0000-0000-0000-000000000001', '00000000-0000
 reset role;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
-select tests.eq((select status::text from public.advance_phase('22222222-0000-0000-0000-000000000001')), 'ot_shootaround', 'tied after regulation goes to overtime');
-select tests.eq((select status::text || ':' || period || ':' || clock_remaining_ms from public.advance_phase('22222222-0000-0000-0000-000000000001')), 'overtime:3:120000', 'overtime is period 3, 2:00');
+select tests.eq((select status::text || ':' || period || ':' || clock_remaining_ms from public.advance_phase('22222222-0000-0000-0000-000000000001')), 'overtime:3:120000', 'tied after regulation goes straight to overtime, period 3, 2:00');
 reset role;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';

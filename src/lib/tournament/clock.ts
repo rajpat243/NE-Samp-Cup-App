@@ -69,8 +69,8 @@ export function nextPhase(phase: Phase, homeScore: number, awayScore: number): P
       return "half2";
     case "half2":
     case "overtime":
-      return homeScore === awayScore ? "ot_shootaround" : "review";
-    case "ot_shootaround":
+      return homeScore === awayScore ? "overtime" : "review"; // no shoot around before OT
+    case "ot_shootaround": // legacy phase, kept so an in progress game can still move on
       return "overtime";
     case "review":
       return "final";
