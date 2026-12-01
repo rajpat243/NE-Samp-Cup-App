@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { Avatar, cn } from "./ui";
-import { TrophyIcon } from "./icons";
+import { ChevronDownIcon, TrophyIcon } from "./icons";
 
 export type BracketTeam = { name: string; abbr: string; seed: number; score: number | null };
 export type BracketMatchView = {
@@ -9,6 +10,9 @@ export type BracketMatchView = {
   time?: string;
   /** "top" | "bottom" once decided */
   winner?: "top" | "bottom";
+  /** Set for real matchups (both teams known); the card then links to the game. */
+  gameId?: string;
+  status?: "upcoming" | "live" | "review" | "final";
 };
 export type BracketRoundView = { title: string; matches: BracketMatchView[] };
 
@@ -36,10 +40,31 @@ function TeamRow({ team, state, time }: { team: BracketTeam | null; state: "win"
   );
 }
 
+function StatusLine({ status }: { status: NonNullable<BracketMatchView["status"]> }) {
+  const label = status === "live" ? "Follow live" : status === "final" || status === "review" ? "Box score" : "Game details";
+  return (
+    <span className="flex items-center justify-between gap-2 border-t border-card-border px-4 py-2.5 text-sm font-bold text-navy">
+      <span className="flex items-center gap-2">
+        {status === "live" && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-live-soft px-2 py-0.5 text-[11px] font-bold tracking-wider text-live uppercase">
+            <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" /> Live
+          </span>
+        )}
+        {status === "review" && (
+          <span className="rounded-full bg-navy px-2 py-0.5 text-[11px] font-bold tracking-wider text-card uppercase">Review</span>
+        )}
+        {label}
+      </span>
+      <ChevronDownIcon size={18} className="-rotate-90 text-muted" />
+    </span>
+  );
+}
+
 function MatchCard({ m }: { m: BracketMatchView }) {
   const stateOf = (side: "top" | "bottom") => (!m.winner ? "open" : m.winner === side ? "win" : "lose");
-  return (
-    <div className="w-72 shrink-0 overflow-hidden rounded-2xl border border-card-border bg-card shadow-card">
+  const live = m.status === "live" || m.status === "review";
+  const body = (
+    <>
       <TeamRow team={m.top} state={stateOf("top")} time={m.time} />
       <div className="border-t border-card-border" />
       <TeamRow team={m.bottom} state={stateOf("bottom")} time={m.time} />
@@ -48,7 +73,19 @@ function MatchCard({ m }: { m: BracketMatchView }) {
           {m.court}
         </p>
       )}
-    </div>
+      {m.gameId && m.status && <StatusLine status={m.status} />}
+    </>
+  );
+  const frame = cn(
+    "block w-72 shrink-0 overflow-hidden rounded-2xl border bg-card shadow-card",
+    live ? "border-live" : "border-card-border",
+  );
+  return m.gameId ? (
+    <Link href={`/games/${m.gameId}`} className={cn(frame, "transition-colors hover:bg-chip")} aria-label={`Open game: ${m.top?.name ?? "TBD"} vs ${m.bottom?.name ?? "TBD"}`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={frame}>{body}</div>
   );
 }
 

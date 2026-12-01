@@ -287,6 +287,9 @@ export function bracketFromGames(games: GameRow[]): { rounds: BracketRoundView[]
         court: g.court?.name,
         time: g.slot_start ? `${formatShortDate(g.slot_start)} · ${formatTime(g.slot_start)}` : undefined,
         winner,
+        // Only real matchups open a game page; byes and empty slots don't.
+        gameId: top && bottom && !isBye ? g.id : undefined,
+        status: top && bottom && !isBye ? uiStatus(g.status) : undefined,
       };
     });
     rounds.push({ title: roundTitle(r, totalRounds), matches });

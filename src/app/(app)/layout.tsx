@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { BapsFooter } from "@/components/BapsFooter";
 import { BottomNav } from "@/components/Nav";
+import { NavMemory } from "@/components/NavMemory";
 
 /** Same footprint as the bottom nav while it waits for the URL on dynamic routes like /teams/[id]. */
 function BottomNavPlaceholder() {
@@ -16,6 +17,9 @@ function BottomNavPlaceholder() {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
+      <Suspense fallback={null}>
+        <NavMemory />
+      </Suspense>
       <AppHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 sm:px-6">{children}</main>
       {/* Bottom padding keeps the footer clear of the fixed phone nav */}
