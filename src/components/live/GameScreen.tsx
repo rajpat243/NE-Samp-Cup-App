@@ -215,7 +215,7 @@ function TeamPanel({
       style={{ background: PANEL, border: `0.25vh solid ${won ? ORANGE : PANEL_BORDER}`, borderRadius: "3vh", padding: "2.5vh 2vw" }}
       data-testid={`screen-${side}`}
     >
-      <FitText text={team?.name ?? "TBD"} maxVh={6} minPx={16} wrap className="font-extrabold" style={{ lineHeight: 1.1 }} />
+      <FitText text={team?.name ?? "TBD"} maxVh={6} minPx={16} wrap className="wordmark" style={{ color: "#fff", lineHeight: 1.15 }} />
       <p
         className="font-display tabular-nums"
         style={{ fontSize: "min(24vh, 18vw)", lineHeight: 1, fontWeight: 900, fontStyle: "italic", color: ORANGE }}
