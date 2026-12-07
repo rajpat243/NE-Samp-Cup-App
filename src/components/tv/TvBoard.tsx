@@ -293,7 +293,7 @@ function TeamRow({
   return (
     <div className="flex min-w-0 items-center gap-[3cqmin]">
       <div className="min-w-0 flex-1">
-        <p className="font-bold break-words" style={{ fontSize: "min(13cqmin, 6.5cqw)", lineHeight: 1.1 }}>
+        <p className="font-bold break-words" style={{ fontSize: "min(13cqmin, 6.5cqw)", lineHeight: 1.25 }}>
           {name}
         </p>
         {showScore && (
@@ -411,8 +411,8 @@ function LiveTile({
   return (
     <TileShell accent={review ? "#fff" : ORANGE} testId="tv-game">
       <div className="flex items-center justify-between gap-[2cqmin]" style={{ fontSize: "5.2cqmin" }}>
-        <span className="flex min-w-0 items-center gap-[2cqmin]">
-          <span className="wordmark truncate uppercase" style={{ color: "#fff" }}>
+        <span className="flex min-w-0 items-center gap-[4cqmin]">
+          <span className="wordmark truncate uppercase" style={{ color: "#fff", fontSize: "8.5cqmin" }}>
             {courtName(g.court_id)}
           </span>
           {review ? (
@@ -429,7 +429,7 @@ function LiveTile({
         </span>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col justify-center gap-[2.5cqmin]">
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-[6cqmin]">
         <TeamRow
           name={teamName(g.home_team_id)}
           score={g.home_score}
@@ -525,14 +525,14 @@ function UpcomingTile({
   return (
     <TileShell accent={late ? YELLOW : CARD_BORDER} testId="tv-upcoming">
       <div className="flex items-center justify-between gap-[2cqmin]" style={{ fontSize: "5.2cqmin" }}>
-        <span className="flex min-w-0 items-center gap-[2cqmin]">
-          <span className="wordmark truncate uppercase" style={{ color: "#fff" }}>
+        <span className="flex min-w-0 items-center gap-[4cqmin]">
+          <span className="wordmark truncate uppercase" style={{ color: "#fff", fontSize: "8.5cqmin" }}>
             {courtName(g.court_id)}
           </span>
           <Badge tone="muted">Next</Badge>
         </span>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col justify-center gap-[3cqmin]">
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-[6cqmin]">
         <TeamRow name={teamName(g.home_team_id)} showScore={false} />
         <TeamRow name={teamName(g.away_team_id)} showScore={false} />
       </div>
