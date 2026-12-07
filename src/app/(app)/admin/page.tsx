@@ -4,6 +4,7 @@ import { LiveRefresher } from "@/components/admin/kit";
 import { buttonCls } from "@/components/admin/styles";
 import { GridLegend, MasterGrid } from "@/components/admin/MasterGrid";
 import { AdminSkeleton, AdminsOnly, Section, Stat, STATUS_LABEL } from "@/components/admin/shared";
+import { OpenMissingAlerts } from "@/components/live/MissingTeam";
 import { Card } from "@/components/ui";
 import { getAdminContext, loadCourts, loadGames, loadTeams } from "@/lib/data/admin";
 import { anyLive, buildGrid, toneOf, type GridGame } from "./_lib/grid";
@@ -58,6 +59,7 @@ async function Overview() {
 
   return (
     <div className="space-y-5">
+      <OpenMissingAlerts />
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Stat label="Not started" value={playable.length - live - final} />
         <Stat label="In progress" value={live} tone="live" />

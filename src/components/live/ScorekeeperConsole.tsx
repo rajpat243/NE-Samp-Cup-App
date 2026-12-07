@@ -23,6 +23,7 @@ import {
   timeoutsAvailable,
 } from "@/lib/tournament/clock";
 import { BoxScoreCard, RecentPlays, StatusTag } from "./BoxScore";
+import { MissingTeamControl } from "./MissingTeam";
 import { Scoreboard } from "./Scoreboard";
 import { useTimeoutLeft } from "./TimeoutBanner";
 import { rpcMessage, useToasts } from "./Toasts";
@@ -577,6 +578,8 @@ export function ScorekeeperConsole({
           push={push}
         />
       )}
+
+      <MissingTeamControl gameId={game.id} status={game.status} home={bundle.home} away={bundle.away} />
 
       <button
         type="button"

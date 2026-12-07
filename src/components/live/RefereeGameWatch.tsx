@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useGameClock, useLiveGame, useServerOffset } from "@/lib/live/hooks";
 import type { GameBundle } from "@/lib/live/types";
 import { isStopClockTime } from "@/lib/tournament/clock";
+import { MissingTeamControl } from "./MissingTeam";
 import { Scoreboard } from "./Scoreboard";
 
 /**
@@ -33,6 +34,7 @@ export function RefereeGameWatch({ bundle }: { bundle: GameBundle }) {
           2:00 left · start using the shot clock
         </p>
       )}
+      <MissingTeamControl gameId={live.game.id} status={live.game.status} home={bundle.home} away={bundle.away} />
     </div>
   );
 }
