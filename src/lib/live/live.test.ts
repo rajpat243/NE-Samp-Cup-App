@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isRunningLate,
   advanceLabel,
   boxScore,
   cardStatus,
@@ -202,5 +203,18 @@ describe("avatarFor", () => {
     expect(avatarFor("910001", "player")).toBe(avatarFor("910001", "player"));
     const used = new Set(Array.from({ length: 50 }, (_, i) => avatarFor(String(600000 + i), "player")));
     expect(used.size).toBe(PLAYER_AVATARS.length);
+  });
+});
+
+describe("isRunningLate", () => {
+  const at = "2027-01-18T21:00:00Z"; // 4:00 PM Eastern
+  const t = Date.parse(at);
+  it("flags a scheduled game once its start time passes", () => {
+    expect(isRunningLate({ status: "scheduled", slot_start: at }, t + 5 * 60_000)).toBe(true);
+  });
+  it("is not late before the start time or once started", () => {
+    expect(isRunningLate({ status: "scheduled", slot_start: at }, t - 60_000)).toBe(false);
+    expect(isRunningLate({ status: "half1", slot_start: at }, t + 5 * 60_000)).toBe(false);
+    expect(isRunningLate({ status: "scheduled", slot_start: null }, t)).toBe(false);
   });
 });

@@ -215,3 +215,17 @@ export function timeoutLeftMs(
   if (Number.isNaN(started)) return 0;
   return Math.max(0, Math.min(timeoutMs, started + timeoutMs - serverNowMs));
 }
+
+/**
+ * A game is running late when its scheduled start has passed and the clock
+ * keeper hasn't started it yet (still "scheduled"). Shown in yellow on game
+ * cards and the TV board so admins can see delays at a glance.
+ */
+export function isRunningLate(
+  game: { status: string; slot_start?: string | null; home_team_id?: string | null; away_team_id?: string | null },
+  nowMs: number,
+): boolean {
+  if (game.status !== "scheduled" || !game.slot_start) return false;
+  const start = Date.parse(game.slot_start);
+  return !Number.isNaN(start) && nowMs > start;
+}
