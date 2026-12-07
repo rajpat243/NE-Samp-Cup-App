@@ -45,4 +45,6 @@ next-env.d.ts
 
 # member and team exports contain personal data: never commit them
 *.xlsx
+# blank templates (header row and examples only) are safe
+!/templates/*-template.xlsx
 /data/

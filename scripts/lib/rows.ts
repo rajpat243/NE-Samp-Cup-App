@@ -38,14 +38,48 @@ export type MemberRow = {
   center: string;
   role: MemberRole;
   password: string | null;
+  /** Smruti bhet shirt size from registration, if the sheet has that column. */
+  shirtSize: string | null;
 };
+
+/** Role spellings people actually type in the sheet. */
+const ROLE_ALIASES: Record<string, MemberRole> = {
+  player: "player",
+  ref: "referee",
+  referee: "referee",
+  scorekeeper: "scorekeeper",
+  score_keeper: "scorekeeper",
+  scorer: "scorekeeper",
+  admin: "admin",
+};
+
+export function parseRole(text: string): MemberRole | null {
+  const key = normalizeHeader(text);
+  if (!key) return "player";
+  return ROLE_ALIASES[key] ?? null;
+}
+
+const SHIRT_HEADERS = ["shirt_size", "t_shirt_size", "tshirt_size", "shirt", "size"];
+
+function firstCell(raw: RawRow, headers: string[]): string {
+  for (const h of headers) {
+    const text = cellText(raw[h]);
+    if (text) return text;
+  }
+  return "";
+}
 
 /**
  * Validates member rows. `line` is the spreadsheet row number (header = 1).
- * Staff (anyone not a player) must have their own password; players may leave
- * it blank and get the shared player password at import time.
+ * Players may leave the password blank and get the shared player password at
+ * import time. Staff (anyone not a player) need their own password, unless
+ * `sharedStaffPassword` is on, in which case blank staff passwords get the
+ * shared staff password instead.
  */
-export function parseMembers(rows: RawRow[]): { members: MemberRow[]; errors: RowError[] } {
+export function parseMembers(
+  rows: RawRow[],
+  opts: { sharedStaffPassword?: boolean } = {},
+): { members: MemberRow[]; errors: RowError[] } {
   const members: MemberRow[] = [];
   const errors: RowError[] = [];
   const seen = new Map<string, number>();
@@ -59,22 +93,24 @@ export function parseMembers(rows: RawRow[]): { members: MemberRow[]; errors: Ro
     const firstName = get("first_name");
     const lastName = get("last_name");
     const center = get("center");
-    const roleText = get("role").toLowerCase() || "player";
+    const roleText = get("role");
+    const parsedRole = parseRole(roleText);
     const password = get("password") || null;
+    const shirtSize = firstCell(raw, SHIRT_HEADERS).toUpperCase() || null;
 
     const problems: string[] = [];
     if (!bkmsId) problems.push("bkms_id is missing or has characters other than letters and numbers");
     if (!firstName) problems.push("first_name is missing");
     if (!lastName) problems.push("last_name is missing");
-    if (!MEMBER_ROLES.includes(roleText as MemberRole)) {
-      problems.push(`role "${roleText}" must be one of ${MEMBER_ROLES.join(", ")}`);
+    if (!parsedRole) {
+      problems.push(`role "${roleText}" must be one of ${MEMBER_ROLES.join(", ")} (or "ref")`);
     }
-    const role = roleText as MemberRole;
+    const role = parsedRole ?? "player";
     if (password && password.length < MIN_PASSWORD_LENGTH) {
       problems.push(`password must be at least ${MIN_PASSWORD_LENGTH} characters`);
     }
-    if (!password && role !== "player" && MEMBER_ROLES.includes(role)) {
-      problems.push(`${role}s need their own password`);
+    if (!password && parsedRole && role !== "player" && !opts.sharedStaffPassword) {
+      problems.push(`${role}s need their own password (or set STAFF_PASSWORD to give staff a shared one)`);
     }
     if (bkmsId && seen.has(bkmsId)) {
       problems.push(`bkms_id ${bkmsId} is also on row ${seen.get(bkmsId)}`);
@@ -85,7 +121,7 @@ export function parseMembers(rows: RawRow[]): { members: MemberRow[]; errors: Ro
       return;
     }
     seen.set(bkmsId!, line);
-    members.push({ line, bkmsId: bkmsId!, firstName, lastName, center, role, password });
+    members.push({ line, bkmsId: bkmsId!, firstName, lastName, center, role, password, shirtSize });
   });
 
   return { members, errors };
@@ -136,7 +172,7 @@ export function parseTeams(
     const name = cellText(raw["team_name"]);
     const rawNumber = cellText(raw["team_number"]);
     const number = Number(rawNumber);
-    const center = cellText(raw["center"]);
+    const center = firstCell(raw, ["team_center", "center"]);
     const problems: string[] = [];
     const ids: string[] = [];
 

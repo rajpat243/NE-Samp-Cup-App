@@ -14,6 +14,7 @@ export const ADMIN_TABS = [
   { href: "/admin/standings", label: "Standings" },
   { href: "/admin/playoffs", label: "Playoffs" },
   { href: "/admin/announcements", label: "Announce" },
+  { href: "/admin/smruti-bhet", label: "Smruti bhet" },
   { href: "/admin/content", label: "Content" },
   { href: "/admin/activity", label: "Activity" },
   { href: "/admin/cleanup", label: "Cleanup" },
