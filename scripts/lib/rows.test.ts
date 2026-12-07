@@ -73,6 +73,38 @@ describe("parseMembers", () => {
   });
 });
 
+describe("parseMembers roles, staff passwords and shirt sizes", () => {
+  it("accepts the role spellings people type", () => {
+    const { members, errors } = parseMembers(
+      [
+        { bkms_id: "1", first_name: "A", last_name: "B", role: "Ref" },
+        { bkms_id: "2", first_name: "A", last_name: "B", role: "Referee" },
+        { bkms_id: "3", first_name: "A", last_name: "B", role: "Score Keeper" },
+        { bkms_id: "4", first_name: "A", last_name: "B", role: " PLAYER " },
+      ],
+      { sharedStaffPassword: true },
+    );
+    expect(errors).toEqual([]);
+    expect(members.map((m) => m.role)).toEqual(["referee", "referee", "scorekeeper", "player"]);
+  });
+
+  it("lets staff leave the password blank when a shared staff password is set", () => {
+    const rows = [{ bkms_id: "1", first_name: "A", last_name: "B", role: "ref" }];
+    expect(parseMembers(rows).errors[0].message).toMatch(/STAFF_PASSWORD/);
+    expect(parseMembers(rows, { sharedStaffPassword: true }).members[0]).toMatchObject({ role: "referee", password: null });
+  });
+
+  it("reads an optional shirt size under common headers", () => {
+    const { members } = parseMembers([
+      { bkms_id: "1", first_name: "A", last_name: "B", shirt_size: "l" },
+      { bkms_id: "2", first_name: "A", last_name: "B", t_shirt_size: "xl" },
+      { bkms_id: "3", first_name: "A", last_name: "B", size: "YM" },
+      { bkms_id: "4", first_name: "A", last_name: "B" },
+    ]);
+    expect(members.map((m) => m.shirtSize)).toEqual(["L", "XL", "YM", null]);
+  });
+});
+
 describe("parseTeams", () => {
   let next = 0;
   const row = (name: string, ...players: (string | number)[]) => ({
@@ -152,5 +184,10 @@ describe("parseTeams with player names in the sheet", () => {
     ]);
     expect(errors).toEqual([]);
     expect(teams[0].bkmsIds).toEqual(["101", "102", "103"]);
+  });
+
+  it("reads the center from a Team Center column", () => {
+    const { teams } = parseTeams([{ team_number: 1, team_name: "Hartford Heros", team_center: "Hartford", player1: 1, player2: 2, player3: 3 }]);
+    expect(teams[0].center).toBe("Hartford");
   });
 });

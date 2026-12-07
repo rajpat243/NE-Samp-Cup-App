@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useNowEvery } from "@/components/RunningLate";
 import { cn } from "@/components/ui";
+import { isRunningLate } from "@/lib/live/derive";
 import type { Grid, GridGame } from "@/app/(app)/admin/_lib/grid";
 import { toneOf } from "@/app/(app)/admin/_lib/grid";
 import { fmtTime } from "@/app/(app)/admin/_lib/time";
@@ -9,20 +13,21 @@ const toneCls = {
   upcoming: "border-card-border bg-chip text-text",
   live: "border-live bg-live-soft text-text ring-1 ring-live",
   final: "border-orange/40 bg-orange-soft text-text",
+  late: "border-late bg-late-soft text-text ring-1 ring-late",
 } as const;
 
-function Cell({ g }: { g: GridGame }) {
+function Cell({ g, late }: { g: GridGame; late: boolean }) {
   const tone = toneOf(g.status);
   const showScore = tone !== "upcoming";
   return (
     <Link
       href={`/admin/game?id=${g.id}`}
       title={`${g.home} vs ${g.away} · ${STATUS_LABEL[g.status] ?? g.status}`}
-      className={cn("block h-full rounded-xl border px-2.5 py-2 text-left transition hover:brightness-95", toneCls[tone])}
+      className={cn("block h-full rounded-xl border px-2.5 py-2 text-left transition hover:brightness-95", toneCls[late ? "late" : tone])}
     >
       <span className="flex items-center justify-between gap-1 text-[10px] font-bold tracking-wide uppercase">
-        <span className={cn(tone === "live" ? "text-live" : tone === "final" ? "text-orange" : "text-muted")}>
-          {STATUS_LABEL[g.status] ?? g.status}
+        <span className={cn(late ? "text-late" : tone === "live" ? "text-live" : tone === "final" ? "text-orange" : "text-muted")}>
+          {late ? "Running late" : (STATUS_LABEL[g.status] ?? g.status)}
         </span>
         {g.phase === "playoff" && <span className="text-navy">PO</span>}
       </span>
@@ -40,6 +45,7 @@ function Cell({ g }: { g: GridGame }) {
 
 /** Courts down the side, time slots across. Scrolls sideways on phones; the court column stays put. */
 export function MasterGrid({ grid }: { grid: Grid }) {
+  const now = useNowEvery();
   return (
     <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
       <table className="border-separate border-spacing-1.5">
@@ -66,7 +72,7 @@ export function MasterGrid({ grid }: { grid: Grid }) {
               </th>
               {row.cells.map((g, i) => (
                 <td key={i} className="h-[76px] min-w-28 align-top">
-                  {g ? <Cell g={g} /> : <div className="h-full rounded-xl border border-dashed border-card-border" />}
+                  {g ? <Cell g={g} late={now !== null && isRunningLate(g, now)} /> : <div className="h-full rounded-xl border border-dashed border-card-border" />}
                 </td>
               ))}
             </tr>
@@ -85,6 +91,7 @@ export function GridLegend() {
           ["upcoming", "Not started"],
           ["live", "In progress"],
           ["final", "Final"],
+          ["late", "Running late"],
         ] as const
       ).map(([t, label]) => (
         <span key={t} className="inline-flex items-center gap-1.5">

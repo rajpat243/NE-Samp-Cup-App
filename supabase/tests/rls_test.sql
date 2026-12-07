@@ -263,6 +263,100 @@ update public.games set status = 'final', home_score = 1 where id = '22222222-00
 select tests.eq((select home_team_id::text from public.games where id = '22222222-0000-0000-0000-0000000000e3'),
   '11111111-0000-0000-0000-00000000000a', 'a game already under way is not changed');
 
+-- ---------- team missing alerts (refs and scorekeepers tell the admins) ----------
+-- Game f1 is on court 2, worked by stats2 (b2). stats1 (b1) works court 1 only.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select tests.expect_fail($$select public.report_missing_team('22222222-0000-0000-0000-0000000000f1', '11111111-0000-0000-0000-00000000000c')$$, '42501');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+select tests.expect_fail($$select public.report_missing_team('22222222-0000-0000-0000-0000000000f1', '11111111-0000-0000-0000-00000000000c')$$, '42501');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
+select tests.expect_fail($$select public.report_missing_team('22222222-0000-0000-0000-0000000000f1', '11111111-0000-0000-0000-00000000000b')$$, '22023');
+select tests.eq((select team_id::text from public.report_missing_team('22222222-0000-0000-0000-0000000000f1', '11111111-0000-0000-0000-00000000000c')),
+  '11111111-0000-0000-0000-00000000000c', 'an official on the game can report a missing team');
+select public.report_missing_team('22222222-0000-0000-0000-0000000000f1', '11111111-0000-0000-0000-00000000000c');
+select tests.eq((select count(*)::text from public.missing_team_alerts where resolved_at is null), '1', 'reporting twice keeps one open alert');
+select tests.expect_fail($$select public.resolve_missing_team((select id from public.missing_team_alerts limit 1), 'announced')$$, '42501');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+select tests.eq((select count(*)::text from public.missing_team_alerts), '0', 'officials on other games do not see the alert');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select tests.eq((select resolution from public.resolve_missing_team((select id from public.missing_team_alerts limit 1), 'announced')),
+  'announced', 'an admin marks the alert announced');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
+select tests.eq((select (resolved_at is not null)::text || ':' || resolution from public.resolve_missing_team((select id from public.missing_team_alerts limit 1), 'arrived')),
+  'true:arrived', 'the official closes it when the team arrives');
+reset role;
+
+-- ---------- lunch window: members read it, only admins set it ----------
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+update public.app_settings set lunch_start = '2027-01-18T16:30:00Z', lunch_end = '2027-01-18T19:00:00Z';
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select tests.eq((select to_char(lunch_end - lunch_start, 'HH24:MI') from public.app_settings), '02:30', 'players can read the lunch window');
+update public.app_settings set lunch_start = null;
+select tests.eq((select (lunch_start is not null)::text from public.app_settings), 'true', 'players cannot change the lunch window');
+reset role;
+select tests.expect_fail($$update public.app_settings set lunch_end = lunch_start - interval '1 hour'$$, '23514');
+
+-- ---------- delay court: push a court's remaining games back ----------
+insert into public.games (id, court_id, slot_start, round, home_team_id, away_team_id) values
+  ('22222222-0000-0000-0000-0000000000d1', 2, '2030-01-01 15:00+00', 9, '11111111-0000-0000-0000-00000000000a', '11111111-0000-0000-0000-00000000000b'),
+  ('22222222-0000-0000-0000-0000000000d2', 2, '2030-01-01 15:20+00', 9, '11111111-0000-0000-0000-00000000000b', '11111111-0000-0000-0000-00000000000c'),
+  ('22222222-0000-0000-0000-0000000000d3', 1, '2030-01-01 15:40+00', 9, '11111111-0000-0000-0000-00000000000c', '11111111-0000-0000-0000-00000000000a');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
+select tests.expect_fail($$select public.delay_court('22222222-0000-0000-0000-0000000000d1', 10)$$, '42501');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select tests.expect_fail($$select public.delay_court('22222222-0000-0000-0000-0000000000d1', 30)$$, '23P01');
+select tests.eq((select slot_start::text from public.games where id = '22222222-0000-0000-0000-0000000000d2'),
+  '2030-01-01 15:20:00+00', 'a delay that would double book a team changes nothing');
+select tests.expect_fail($$select public.delay_court('22222222-0000-0000-0000-0000000000d1', 0)$$, '22023');
+reset role;
+update public.games set slot_start = '2030-01-01 17:00+00' where id = '22222222-0000-0000-0000-0000000000d3';
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select tests.eq(public.delay_court('22222222-0000-0000-0000-0000000000d1', 10)::text, '2', 'admin delays this game and the later one on the court');
+select tests.eq((select string_agg(to_char(slot_start at time zone 'UTC', 'HH24:MI'), ',' order by slot_start) from public.games
+  where id in ('22222222-0000-0000-0000-0000000000d1', '22222222-0000-0000-0000-0000000000d2', '22222222-0000-0000-0000-0000000000d3')),
+  '15:10,15:30,17:00', 'only that court moves, by 10 minutes');
+select tests.eq((select count(*)::text from public.activity_log where action = 'court_delayed'), '1', 'the delay is logged');
+reset role;
+delete from public.games where id in ('22222222-0000-0000-0000-0000000000d1', '22222222-0000-0000-0000-0000000000d2', '22222222-0000-0000-0000-0000000000d3');
+
+
+-- ---------- smruti bhet checklist (admins only) ----------
+select tests.eq((select count(*)::text from public.smruti_bhet where profile_id is not null),
+  (select count(*)::text from public.profiles), 'every member has a smruti bhet row');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select tests.eq((select count(*)::text from public.smruti_bhet), '0', 'players cannot see the smruti bhet list');
+select tests.expect_fail($$select public.set_smruti_bhet_received((select id from public.smruti_bhet limit 1), true)$$, '42501');
+select tests.expect_fail($$insert into public.smruti_bhet (name, center) values ('Sneaky', 'Boston')$$, '42501');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+select tests.eq((select count(*)::text from public.smruti_bhet), '0', 'scorekeepers cannot see the smruti bhet list');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select tests.eq((select (received_at is not null and received_by = '00000000-0000-0000-0000-00000000000a')::text
+  from public.set_smruti_bhet_received((select id from public.smruti_bhet where profile_id = '00000000-0000-0000-0000-000000000001'), true)),
+  'true', 'admin checks off a member and is recorded as the giver');
+select tests.eq((select (received_at is null and received_by is null)::text
+  from public.set_smruti_bhet_received((select id from public.smruti_bhet where profile_id = '00000000-0000-0000-0000-000000000001'), false)),
+  'true', 'admin can undo a check off');
+insert into public.smruti_bhet (name, center, shirt_size) values ('Volunteer Bhai', 'Boston', 'L');
+update public.smruti_bhet set shirt_size = 'XL' where profile_id = '00000000-0000-0000-0000-000000000002';
+select tests.eq((select count(*)::text from public.smruti_bhet where name = 'Volunteer Bhai' or shirt_size = 'XL'), '2', 'admin adds a volunteer and sets a shirt size');
+select tests.expect_fail($$insert into public.smruti_bhet (name, center) values ('  ', 'Boston')$$, '23514');
+reset role;
+
 -- ---------- 10. signed out visitors get nothing ----------
 set role anon;
 select tests.expect_fail($$select count(*) from public.games$$, '42501');

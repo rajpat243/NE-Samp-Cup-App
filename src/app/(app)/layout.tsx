@@ -3,6 +3,8 @@ import { AppHeader } from "@/components/AppHeader";
 import { BapsFooter } from "@/components/BapsFooter";
 import { BottomNav } from "@/components/Nav";
 import { NavMemory } from "@/components/NavMemory";
+import { MissingTeamPopup } from "@/components/live/MissingTeam";
+import { getCurrentMember } from "@/lib/member";
 
 /** Same footprint as the bottom nav while it waits for the URL on dynamic routes like /teams/[id]. */
 function BottomNavPlaceholder() {
@@ -14,11 +16,20 @@ function BottomNavPlaceholder() {
   );
 }
 
+/** Admins get a popup on every page when an official reports a missing team. */
+async function AdminAlerts() {
+  const member = await getCurrentMember();
+  return member?.role === "admin" ? <MissingTeamPopup /> : null;
+}
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <Suspense fallback={null}>
         <NavMemory />
+      </Suspense>
+      <Suspense fallback={null}>
+        <AdminAlerts />
       </Suspense>
       <AppHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 sm:px-6">{children}</main>

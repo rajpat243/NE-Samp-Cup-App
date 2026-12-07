@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Card, EmptyState, SectionTitle, StatusBadge } from "@/components/ui";
 import { SearchIcon } from "@/components/icons";
+import { RunningLateTag } from "@/components/RunningLate";
 import { cardStatus, formatSlotTime, groupAssignments, periodLabel } from "@/lib/live/derive";
 import type { AssignmentGame } from "@/lib/live/server";
 import type { Duty } from "@/lib/live/types";
@@ -20,9 +21,12 @@ function AssignmentCard({ g, href }: { g: AssignmentGame; href: string }) {
     <Link href={href} className="block">
       <Card className="px-5 py-4 transition hover:border-orange/50">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted">
-            {formatSlotTime(g.slot_start) || "Time TBD"} <span className="mx-1">•</span> {g.court ?? "Court TBD"}
-          </p>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="text-sm text-muted">
+              {formatSlotTime(g.slot_start) || "Time TBD"} <span className="mx-1">•</span> {g.court ?? "Court TBD"}
+            </p>
+            <RunningLateTag status={g.status} slotStart={g.slot_start} />
+          </div>
           <StatusBadge status={cardStatus(g.status)} />
         </div>
         <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">

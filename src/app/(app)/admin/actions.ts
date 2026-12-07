@@ -347,6 +347,35 @@ export async function setBracketRevealed(revealed: boolean): Promise<ActionResul
   });
 }
 
+/**
+ * Lunch serving window ("YYYY-MM-DDTHH:MM" Eastern), used for each team's
+ * suggested lunch time on the Food Menu tab. Pass two empty strings to clear it.
+ */
+export async function setLunchWindow(startLocal: string, endLocal: string): Promise<ActionResult> {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    if (!startLocal && !endLocal) {
+      ok(
+        await supabase.from("app_settings").update({ lunch_start: null, lunch_end: null, updated_at: new Date().toISOString() }).eq("id", true),
+        "Could not clear the lunch window",
+      );
+      return "Lunch window cleared. Teams won't see a suggested time.";
+    }
+    if (!startLocal || !endLocal) fail("Set both a start and an end time.");
+    const start = easternToUtc(startLocal);
+    const end = easternToUtc(endLocal);
+    if (end <= start) fail("Lunch has to end after it starts.");
+    ok(
+      await supabase
+        .from("app_settings")
+        .update({ lunch_start: start.toISOString(), lunch_end: end.toISOString(), updated_at: new Date().toISOString() })
+        .eq("id", true),
+      "Could not save the lunch window",
+    );
+    return "Lunch window saved. Teams now see a suggested lunch time.";
+  });
+}
+
 // ---------- announcements and content ----------
 
 export async function sendAnnouncement(title: string, body: string, roles: MemberRole[], centers: string[]): Promise<ActionResult> {
@@ -421,6 +450,17 @@ export async function moveGame(gameId: string, courtId: number | null, startLoca
     }
     ok(await supabase.from("games").update({ court_id: courtId, slot_start: slot }).eq("id", gameId), "Could not move the game");
     return "Game moved.";
+  });
+}
+
+/** Pushes this game and every later unstarted game on its court back by `minutes`. */
+export async function delayCourt(gameId: string, minutes: number): Promise<ActionResult> {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const mins = Math.round(Number(minutes));
+    if (!Number.isFinite(mins) || mins < 1 || mins > 240) fail("Enter a delay between 1 and 240 minutes.");
+    const moved = ok(await supabase.rpc("delay_court", { p_game: gameId, p_minutes: mins }), "Could not delay the court") as number;
+    return `Moved ${moved} game${moved === 1 ? "" : "s"} back ${mins} minute${mins === 1 ? "" : "s"}.`;
   });
 }
 

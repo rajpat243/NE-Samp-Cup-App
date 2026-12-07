@@ -18,6 +18,14 @@ export function GameMoveForm({
 }) {
   const [court, setCourt] = useState(courtId ? String(courtId) : "");
   const [when, setWhen] = useState(localStart);
+  // When the saved court or time changes underneath us (a save, or a court
+  // delay), show the new values without remounting, so the save notice stays.
+  const [synced, setSynced] = useState({ courtId, localStart });
+  if (synced.courtId !== courtId || synced.localStart !== localStart) {
+    setSynced({ courtId, localStart });
+    setCourt(courtId ? String(courtId) : "");
+    setWhen(localStart);
+  }
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
