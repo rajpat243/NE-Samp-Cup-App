@@ -198,3 +198,23 @@ export async function getHomeExtras(teamId: string | null) {
     })),
   };
 }
+
+// ---------- Champion ----------
+
+/** Names and center of the winning team, for the championship popup. */
+export async function getChampionTeam(teamId: string): Promise<{ center: string; players: string[] }> {
+  const supabase = await createSupabaseServer();
+  if (!supabase) return { center: "", players: [] };
+  const [team, members] = await Promise.all([
+    supabase.from("teams").select("center").eq("id", teamId).maybeSingle<{ center: string }>(),
+    supabase
+      .from("team_members")
+      .select("profile:profiles(id, first_name, last_name, center)")
+      .eq("team_id", teamId)
+      .returns<MemberRow[]>(),
+  ]);
+  const players = (members.data ?? [])
+    .flatMap((m) => (m.profile ? [`${m.profile.first_name} ${m.profile.last_name}`.trim()] : []))
+    .sort((a, b) => a.localeCompare(b));
+  return { center: team.data?.center ?? "", players };
+}

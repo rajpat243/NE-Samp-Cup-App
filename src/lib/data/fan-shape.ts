@@ -280,9 +280,25 @@ export const BYE: BracketTeam = { name: "Bye", abbr: "BYE", seed: 0, score: null
  * and follow each team into later rounds. A first round game with only one
  * team is a bye: that team advances.
  */
-export function bracketFromGames(games: GameRow[]): { rounds: BracketRoundView[]; champion: BracketTeam | null; decided: boolean } {
+/** The championship game once it is final: who won, who they beat, and the score. */
+export type ChampionResult = {
+  gameId: string;
+  teamId: string;
+  name: string;
+  seed: number;
+  score: number;
+  opponent: string;
+  opponentScore: number;
+};
+
+export function bracketFromGames(games: GameRow[]): {
+  rounds: BracketRoundView[];
+  champion: BracketTeam | null;
+  decided: boolean;
+  result: ChampionResult | null;
+} {
   const playoff = games.filter((g) => g.phase === "playoff" && g.bracket_round != null && g.bracket_index != null);
-  if (!playoff.length) return { rounds: [], champion: null, decided: false };
+  if (!playoff.length) return { rounds: [], champion: null, decided: false, result: null };
 
   const firstRound = playoff.filter((g) => g.bracket_round === 1);
   const maxIndex = Math.max(...firstRound.map((g) => g.bracket_index ?? 0), 0);
@@ -303,6 +319,7 @@ export function bracketFromGames(games: GameRow[]): { rounds: BracketRoundView[]
 
   const rounds: BracketRoundView[] = [];
   let champion: BracketTeam | null = null;
+  let result: ChampionResult | null = null;
   for (let r = 1; r <= totalRounds; r++) {
     const count = 2 ** (totalRounds - r);
     const matches = Array.from({ length: count }, (_, i) => {
@@ -322,7 +339,19 @@ export function bracketFromGames(games: GameRow[]): { rounds: BracketRoundView[]
             ? "top"
             : "bottom"
           : undefined;
-      if (r === totalRounds && winner && !isBye) champion = winner === "top" ? top : bottom;
+      if (r === totalRounds && winner && !isBye && top && bottom && g.home && g.away) {
+        const homeWon = winner === "top";
+        champion = homeWon ? top : bottom;
+        result = {
+          gameId: g.id,
+          teamId: homeWon ? g.home.id : g.away.id,
+          name: champion.name,
+          seed: champion.seed,
+          score: homeWon ? g.home_score : g.away_score,
+          opponent: homeWon ? g.away.name : g.home.name,
+          opponentScore: homeWon ? g.away_score : g.home_score,
+        };
+      }
       return {
         top: isBye && !top ? BYE : top,
         bottom: isBye && !bottom ? BYE : bottom,
@@ -336,7 +365,7 @@ export function bracketFromGames(games: GameRow[]): { rounds: BracketRoundView[]
     });
     rounds.push({ title: roundTitle(r, totalRounds), matches });
   }
-  return { rounds, champion, decided: champion !== null };
+  return { rounds, champion, decided: champion !== null, result };
 }
 
 // ---------- Admin edited text (event schedule, food menu) ----------

@@ -159,7 +159,7 @@ describe("bracket", () => {
   it("builds a 4 team bracket with seeds, winners and a champion", () => {
     const pg = (r: number, i: number, home: string, away: string, hs: number, as: number, status: GameRow["status"] = "final") =>
       game({ phase: "playoff", bracket_round: r, bracket_index: i, home, away, home_score: hs, away_score: as, status });
-    const { rounds, champion } = bracketFromGames([
+    const { rounds, champion, result } = bracketFromGames([
       pg(1, 0, "S1", "S4", 20, 10),
       pg(1, 1, "S2", "S3", 12, 18),
       pg(2, 0, "S1", "S3", 21, 19),
@@ -170,6 +170,7 @@ describe("bracket", () => {
     expect(rounds[0].matches[1].winner).toBe("bottom");
     expect(rounds[1].matches[0].bottom?.seed).toBe(3);
     expect(champion?.name).toBe("S1 Team");
+    expect(result).toMatchObject({ name: "S1 Team", seed: 1, score: 21, opponent: "S3 Team", opponentScore: 19 });
   });
 
   it("shows unplayed later rounds as TBD and no champion yet", () => {
