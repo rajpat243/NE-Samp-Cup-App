@@ -2,12 +2,13 @@ import { Suspense } from "react";
 import { Bracket } from "@/components/Bracket";
 import { BracketIcon } from "@/components/icons";
 import { EmptyState, PageTitle } from "@/components/ui";
+import { ChampionCelebration } from "@/components/fan/ChampionCelebration";
 import { LiveRefresher } from "@/components/fan/LiveRefresher";
-import { getBracket, listGameRows } from "@/lib/data/fan";
+import { getBracket, getChampionTeam, listGameRows } from "@/lib/data/fan";
 import { getCurrentMember } from "@/lib/member";
 
 async function PlayoffBracket() {
-  const [{ revealed, rounds, champion }, member, rows] = await Promise.all([
+  const [{ revealed, rounds, champion, result }, member, rows] = await Promise.all([
     getBracket(),
     getCurrentMember(),
     listGameRows(),
@@ -29,6 +30,7 @@ async function PlayoffBracket() {
     );
   }
 
+  const winners = result ? await getChampionTeam(result.teamId) : null;
   const live = rows.some((g) => g.phase === "playoff" && g.status !== "scheduled" && g.status !== "final");
   return (
     <>
@@ -38,6 +40,7 @@ async function PlayoffBracket() {
           Admin preview. Members can&apos;t see the bracket until it&apos;s revealed.
         </p>
       )}
+      {result && winners && <ChampionCelebration result={result} center={winners.center} players={winners.players} />}
       <Bracket rounds={rounds} champion={champion} />
     </>
   );
