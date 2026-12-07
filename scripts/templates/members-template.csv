@@ -1,2 +1,2 @@
-bkms_id,first_name,last_name,center,role,shirt_size,password
+bkms_id,first_name,last_name,center,role,size,password
 000001,Test,Player,Example Center,player,L,

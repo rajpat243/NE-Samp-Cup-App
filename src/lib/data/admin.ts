@@ -89,6 +89,15 @@ export async function loadMembers(sb: SupabaseClient) {
   return { members, links };
 }
 
+/** Smruti bhet clothing size per member (profile id -> size), from the import. */
+export async function loadSizes(sb: SupabaseClient) {
+  const rows = check<{ profile_id: string | null; shirt_size: string | null }[]>(
+    await sb.from("smruti_bhet").select("profile_id, shirt_size").not("profile_id", "is", null),
+    "sizes",
+  );
+  return new Map(rows.filter((r) => r.profile_id && r.shirt_size).map((r) => [r.profile_id!, r.shirt_size!]));
+}
+
 export async function loadTeams(sb: SupabaseClient) {
   return check<Team[]>(
     await sb.from("teams").select("id, team_number, name, center").order("team_number", { nullsFirst: false }).order("name"),

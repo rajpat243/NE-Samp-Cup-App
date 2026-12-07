@@ -3,6 +3,7 @@
  * No file or network access here, so it can be unit tested.
  */
 import { MEMBER_ROLES, normalizeBkmsId, type MemberRole } from "../../src/lib/auth";
+import { CLOTHING_SIZES, normalizeSize } from "../../src/lib/sizes";
 
 export type RawRow = Record<string, unknown>;
 export type RowError = { line: number; message: string };
@@ -38,8 +39,8 @@ export type MemberRow = {
   center: string;
   role: MemberRole;
   password: string | null;
-  /** Smruti bhet shirt size from registration, if the sheet has that column. */
-  shirtSize: string | null;
+  /** Smruti bhet clothing size from registration (required). */
+  shirtSize: string;
 };
 
 /** Role spellings people actually type in the sheet. */
@@ -59,7 +60,7 @@ export function parseRole(text: string): MemberRole | null {
   return ROLE_ALIASES[key] ?? null;
 }
 
-const SHIRT_HEADERS = ["shirt_size", "t_shirt_size", "tshirt_size", "shirt", "size"];
+const SIZE_HEADERS = ["size", "clothing_size", "shirt_size", "t_shirt_size", "tshirt_size", "shirt"];
 
 function firstCell(raw: RawRow, headers: string[]): string {
   for (const h of headers) {
@@ -96,12 +97,15 @@ export function parseMembers(
     const roleText = get("role");
     const parsedRole = parseRole(roleText);
     const password = get("password") || null;
-    const shirtSize = firstCell(raw, SHIRT_HEADERS).toUpperCase() || null;
+    const sizeText = firstCell(raw, SIZE_HEADERS);
+    const shirtSize = normalizeSize(sizeText);
 
     const problems: string[] = [];
     if (!bkmsId) problems.push("bkms_id is missing or has characters other than letters and numbers");
     if (!firstName) problems.push("first_name is missing");
     if (!lastName) problems.push("last_name is missing");
+    if (!sizeText) problems.push("size is missing (every person gets a smruti bhet)");
+    else if (!shirtSize) problems.push(`size "${sizeText}" must be one of ${CLOTHING_SIZES.join(", ")}`);
     if (!parsedRole) {
       problems.push(`role "${roleText}" must be one of ${MEMBER_ROLES.join(", ")} (or "ref")`);
     }
@@ -121,7 +125,7 @@ export function parseMembers(
       return;
     }
     seen.set(bkmsId!, line);
-    members.push({ line, bkmsId: bkmsId!, firstName, lastName, center, role, password, shirtSize });
+    members.push({ line, bkmsId: bkmsId!, firstName, lastName, center, role, password, shirtSize: shirtSize! });
   });
 
   return { members, errors };

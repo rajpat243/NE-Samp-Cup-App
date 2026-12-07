@@ -14,6 +14,8 @@ export type MemberView = {
   center: string;
   role: MemberRole;
   team: string | null;
+  /** Smruti bhet clothing size. */
+  size: string | null;
 };
 
 const ROLES: MemberRole[] = ["player", "scorekeeper", "referee", "admin"];
@@ -121,6 +123,7 @@ export function MembersManager({ members, meId }: { members: MemberView[]; meId:
               <p className="text-sm text-muted">
                 BKMS {m.bkmsId} · {m.center || "No center"}
                 {m.team ? ` · ${m.team}` : ""}
+                {` · Size ${m.size ?? "not set"}`}
               </p>
             </div>
             <RoleEditor m={m} isMe={m.id === meId} />
@@ -137,6 +140,7 @@ export function MembersManager({ members, meId }: { members: MemberView[]; meId:
               <th className="px-4 py-3">BKMS ID</th>
               <th className="px-4 py-3">Center</th>
               <th className="px-4 py-3">Team</th>
+              <th className="px-4 py-3">Size</th>
               <th className="px-4 py-3">Role</th>
             </tr>
           </thead>
@@ -149,6 +153,7 @@ export function MembersManager({ members, meId }: { members: MemberView[]; meId:
                 <td className="px-4 py-3 tabular-nums text-muted">{m.bkmsId}</td>
                 <td className="px-4 py-3 text-muted">{m.center}</td>
                 <td className="px-4 py-3 text-muted">{m.team ?? "None"}</td>
+                <td className="px-4 py-3 font-semibold text-text">{m.size ?? <span className="font-normal text-muted">Not set</span>}</td>
                 <td className="px-4 py-3">
                   <RoleEditor m={m} isMe={m.id === meId} />
                 </td>

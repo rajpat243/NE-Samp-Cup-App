@@ -10,6 +10,7 @@
 import ExcelJS from "exceljs";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { CLOTHING_SIZES } from "../src/lib/sizes";
 
 const OUT = path.resolve(process.cwd(), "templates");
 const ROWS = 600; // rows that get the dropdowns
@@ -17,7 +18,7 @@ const NAVY = "FF0A1F44";
 const ORANGE = "FFF2762E";
 
 const ROLES = ["player", "ref", "scorekeeper", "admin"];
-const SIZES = ["YS", "YM", "YL", "S", "M", "L", "XL", "2XL", "3XL"];
+const SIZES = [...CLOTHING_SIZES];
 
 type Col = { header: string; width: number; note: string; example: [string, string] };
 
@@ -87,7 +88,7 @@ async function delegates() {
     { header: "Last Name", width: 16, note: "Required.", example: ["Patel", "Shah"] },
     { header: "Center", width: 18, note: "The person's center. Shown on their profile and used to filter announcements and the smruti bhet list.", example: ["Hartford", "Edison"] },
     { header: "Role", width: 14, note: "player, ref or scorekeeper (admin for organizers). Blank means player. Pick from the dropdown.", example: ["player", "ref"] },
-    { header: "Shirt Size", width: 12, note: "Optional. The size picked at registration (YS YM YL S M L XL 2XL 3XL). Shows on the smruti bhet checklist.", example: ["L", "XL"] },
+    { header: "Size", width: 10, note: "Required for everyone. Smruti bhet clothing size (YS YM YL S M L XL 2XL 3XL). Pick from the dropdown. Shows next to each person in the admin pages.", example: ["L", "XL"] },
     {
       header: "Password",
       width: 16,
@@ -98,7 +99,7 @@ async function delegates() {
   const wb = new ExcelJS.Workbook();
   const ws = dataSheet(wb, "Delegates", cols);
   dropdown(ws, 5, ROLES, "Role");
-  dropdown(ws, 6, SIZES, "Shirt size");
+  dropdown(ws, 6, SIZES, "Size");
   instructions(
     wb,
     [

@@ -2,12 +2,16 @@ import { Suspense } from "react";
 import { TeamsManager } from "@/components/admin/TeamsManager";
 import { AdminSkeleton, AdminsOnly, Section } from "@/components/admin/shared";
 import { EmptyState } from "@/components/ui";
-import { fullName, getAdminContext, loadMembers, loadTeams } from "@/lib/data/admin";
+import { fullName, getAdminContext, loadMembers, loadSizes, loadTeams } from "@/lib/data/admin";
 
 async function Teams() {
   const ctx = await getAdminContext();
   if (!ctx) return <AdminsOnly />;
-  const [{ members, links }, teams] = await Promise.all([loadMembers(ctx.supabase), loadTeams(ctx.supabase)]);
+  const [{ members, links }, teams, sizes] = await Promise.all([
+    loadMembers(ctx.supabase),
+    loadTeams(ctx.supabase),
+    loadSizes(ctx.supabase),
+  ]);
   const byId = new Map(members.map((m) => [m.id, m]));
   const view = teams.map((t) => ({
     ...t,
@@ -16,7 +20,7 @@ async function Teams() {
       .filter((l) => l.team_id === t.id)
       .map((l) => byId.get(l.profile_id))
       .filter((m) => m !== undefined)
-      .map((m) => ({ id: m.id, name: fullName(m), bkmsId: m.bkms_id }))
+      .map((m) => ({ id: m.id, name: fullName(m), bkmsId: m.bkms_id, size: sizes.get(m.id) ?? null }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   }));
   const onTeam = new Set(links.map((l) => l.profile_id));

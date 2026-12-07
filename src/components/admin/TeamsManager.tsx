@@ -6,7 +6,7 @@ import { Avatar, Card, Chip, cn } from "@/components/ui";
 import { buttonCls, inputCls, Notice } from "./kit";
 import { teamAbbr } from "./shared";
 
-export type TeamView = { id: string; number: number | null; name: string; center: string; players: { id: string; name: string; bkmsId: string }[] };
+export type TeamView = { id: string; number: number | null; name: string; center: string; players: { id: string; name: string; bkmsId: string; size: string | null }[] };
 export type FreePlayer = { id: string; name: string; bkmsId: string; center: string };
 
 function TeamHeader({ t }: { t: TeamView }) {
@@ -75,7 +75,7 @@ function PlayerRow({
   team,
   teams,
 }: {
-  p: { id: string; name: string; bkmsId: string };
+  p: { id: string; name: string; bkmsId: string; size: string | null };
   team: TeamView;
   teams: TeamView[];
 }) {
@@ -106,7 +106,9 @@ function PlayerRow({
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-text">{p.name}</p>
-          <p className="text-xs text-muted">BKMS {p.bkmsId}</p>
+          <p className="text-xs text-muted">
+            BKMS {p.bkmsId} · Size <span className="font-semibold text-text">{p.size ?? "not set"}</span>
+          </p>
         </div>
         <button type="button" className={buttonCls("quiet", "sm")} onClick={() => setMode(mode === "move" ? "none" : "move")}>
           Move

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CheckIcon, SearchIcon } from "@/components/icons";
 import { Card, cn, EmptyState } from "@/components/ui";
 import { TOURNAMENT_TZ } from "@/lib/live/derive";
+import { CLOTHING_SIZES } from "@/lib/sizes";
 import { getSupabaseBrowser } from "@/lib/supabase/client";
 import { buttonCls, inputCls } from "./styles";
 import { ROLE_LABEL } from "./shared";
@@ -20,7 +21,7 @@ export type BhetPerson = {
 
 type DbRow = { id: string; profile_id: string | null; name: string; center: string; shirt_size: string | null; received_at: string | null };
 
-export const SHIRT_SIZES = ["YS", "YM", "YL", "S", "M", "L", "XL", "2XL", "3XL"];
+const SHIRT_SIZES: readonly string[] = CLOTHING_SIZES;
 
 type Status = "all" | "waiting" | "received";
 
@@ -243,7 +244,7 @@ function PersonRow({
         )}
       </div>
       <select
-        aria-label={`Shirt size for ${p.name}`}
+        aria-label={`Size for ${p.name}`}
         value={p.shirtSize ?? ""}
         onChange={(e) => onSize(e.target.value)}
         className={cn(fitCls, "w-20 shrink-0 px-2 py-2 text-sm font-semibold")}
@@ -318,7 +319,7 @@ function AddVolunteer({ centers, onAdded }: { centers: string[]; onAdded: (p: Bh
             <option key={c} value={c} />
           ))}
         </datalist>
-        <select aria-label="Volunteer shirt size" value={size} onChange={(e) => setSize(e.target.value)} className={cn(fitCls, "w-24")}>
+        <select aria-label="Volunteer size" value={size} onChange={(e) => setSize(e.target.value)} className={cn(fitCls, "w-24")}>
           <option value="">Size</option>
           {SHIRT_SIZES.map((s) => (
             <option key={s} value={s}>
