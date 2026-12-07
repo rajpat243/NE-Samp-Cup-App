@@ -333,6 +333,30 @@ select tests.eq((select count(*)::text from public.activity_log where action = '
 reset role;
 delete from public.games where id in ('22222222-0000-0000-0000-0000000000d1', '22222222-0000-0000-0000-0000000000d2', '22222222-0000-0000-0000-0000000000d3');
 
+
+-- ---------- smruti bhet checklist (admins only) ----------
+select tests.eq((select count(*)::text from public.smruti_bhet where profile_id is not null),
+  (select count(*)::text from public.profiles), 'every member has a smruti bhet row');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select tests.eq((select count(*)::text from public.smruti_bhet), '0', 'players cannot see the smruti bhet list');
+select tests.expect_fail($$select public.set_smruti_bhet_received((select id from public.smruti_bhet limit 1), true)$$, '42501');
+select tests.expect_fail($$insert into public.smruti_bhet (name, center) values ('Sneaky', 'Boston')$$, '42501');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+select tests.eq((select count(*)::text from public.smruti_bhet), '0', 'scorekeepers cannot see the smruti bhet list');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select tests.eq((select (received_at is not null and received_by = '00000000-0000-0000-0000-00000000000a')::text
+  from public.set_smruti_bhet_received((select id from public.smruti_bhet where profile_id = '00000000-0000-0000-0000-000000000001'), true)),
+  'true', 'admin checks off a member and is recorded as the giver');
+select tests.eq((select (received_at is null and received_by is null)::text
+  from public.set_smruti_bhet_received((select id from public.smruti_bhet where profile_id = '00000000-0000-0000-0000-000000000001'), false)),
+  'true', 'admin can undo a check off');
+insert into public.smruti_bhet (name, center, shirt_size) values ('Volunteer Bhai', 'Boston', 'L');
+update public.smruti_bhet set shirt_size = 'XL' where profile_id = '00000000-0000-0000-0000-000000000002';
+select tests.eq((select count(*)::text from public.smruti_bhet where name = 'Volunteer Bhai' or shirt_size = 'XL'), '2', 'admin adds a volunteer and sets a shirt size');
+select tests.expect_fail($$insert into public.smruti_bhet (name, center) values ('  ', 'Boston')$$, '23514');
+reset role;
+
 -- ---------- 10. signed out visitors get nothing ----------
 set role anon;
 select tests.expect_fail($$select count(*) from public.games$$, '42501');
