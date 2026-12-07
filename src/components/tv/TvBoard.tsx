@@ -553,7 +553,15 @@ function UpcomingTile({
             Running late
           </span>
         ) : (
-          soon && <Badge tone="muted">Starting soon</Badge>
+          soon && (
+            <span
+              className="rounded-full font-extrabold tracking-wider whitespace-nowrap uppercase"
+              style={{ background: "rgba(250,204,21,0.15)", color: YELLOW, fontSize: "4.4cqmin", padding: "0.25em 0.8em" }}
+              data-testid="tv-starting-soon"
+            >
+              Starting soon
+            </span>
+          )
         )}
       </div>
     </TileShell>

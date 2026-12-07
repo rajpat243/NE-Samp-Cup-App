@@ -25,9 +25,8 @@ function StatCells({ r, bold }: { r: StatLine; bold?: boolean }) {
  * games (regular season and playoffs) plus a team row. Scrolls sideways on
  * narrow phones instead of squeezing names.
  */
-export function TeamStatsTable({ roster, totals }: { roster: RosterStatLine[]; totals: StatLine }) {
-  return (
-    <Card className="overflow-hidden">
+export function TeamStatsTable({ roster, totals, bare = false }: { roster: RosterStatLine[]; totals: StatLine; bare?: boolean }) {
+  const table = (
       <div className="no-scrollbar overflow-x-auto">
         <table className="w-full min-w-[420px] text-sm">
           <thead>
@@ -54,6 +53,7 @@ export function TeamStatsTable({ roster, totals }: { roster: RosterStatLine[]; t
           </tbody>
         </table>
       </div>
-    </Card>
   );
+  // bare: no card of its own, for dropping inside another card.
+  return bare ? table : <Card className="overflow-hidden">{table}</Card>;
 }

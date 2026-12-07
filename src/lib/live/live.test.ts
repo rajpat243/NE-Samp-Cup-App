@@ -209,12 +209,16 @@ describe("avatarFor", () => {
 describe("isRunningLate", () => {
   const at = "2027-01-18T21:00:00Z"; // 4:00 PM Eastern
   const t = Date.parse(at);
-  it("flags a scheduled game once its start time passes", () => {
-    expect(isRunningLate({ status: "scheduled", slot_start: at }, t + 5 * 60_000)).toBe(true);
+  it("flags a scheduled game more than 5 minutes past its start", () => {
+    expect(isRunningLate({ status: "scheduled", slot_start: at }, t + 5 * 60_000 + 1_000)).toBe(true);
+  });
+  it("gives 5 minutes of slack after the start time", () => {
+    expect(isRunningLate({ status: "scheduled", slot_start: at }, t + 60_000)).toBe(false);
+    expect(isRunningLate({ status: "scheduled", slot_start: at }, t + 5 * 60_000)).toBe(false);
   });
   it("is not late before the start time or once started", () => {
     expect(isRunningLate({ status: "scheduled", slot_start: at }, t - 60_000)).toBe(false);
-    expect(isRunningLate({ status: "half1", slot_start: at }, t + 5 * 60_000)).toBe(false);
+    expect(isRunningLate({ status: "half1", slot_start: at }, t + 10 * 60_000)).toBe(false);
     expect(isRunningLate({ status: "scheduled", slot_start: null }, t)).toBe(false);
   });
 });
