@@ -125,6 +125,13 @@ async function main() {
     if (games.length && !dryRun) {
       check(await sb.from("games").delete().in("id", games.map((g) => g.id)), "delete old test games");
       console.log(`Removed ${games.length} old test games.`);
+      // Empty later playoff rounds (TBD v TBD) survive the delete above.
+      const { count } = await sb
+        .from("games")
+        .select("id", { count: "exact", head: true })
+        .eq("phase", "playoff")
+        .or("home_team_id.not.is.null,away_team_id.not.is.null");
+      if (!count) check(await sb.from("games").delete().eq("phase", "playoff"), "delete empty bracket");
     }
   }
 
