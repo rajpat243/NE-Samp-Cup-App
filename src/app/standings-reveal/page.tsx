@@ -35,7 +35,7 @@ async function Reveal() {
  */
 export default function StandingsRevealPage() {
   return (
-    <Suspense fallback={<div style={{ minHeight: "100vh", background: "#05070d" }} />}>
+    <Suspense fallback={<div style={{ minHeight: "100vh", background: "#0a0f24" }} />}>
       <Reveal />
     </Suspense>
   );

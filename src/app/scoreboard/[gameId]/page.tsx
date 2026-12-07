@@ -7,7 +7,7 @@ export const metadata = { title: "Scoreboard · NE Samp Cup" };
 
 function Message({ children }: { children: React.ReactNode }) {
   return (
-    <main style={{ minHeight: "100dvh", background: "#05070d", color: "#fff", padding: 40, fontSize: 24 }}>{children}</main>
+    <main style={{ minHeight: "100dvh", background: "#0a0f24", color: "#fff", padding: 40, fontSize: 24 }}>{children}</main>
   );
 }
 
@@ -27,7 +27,7 @@ async function Screen({ gameId }: { gameId: string }) {
  */
 export default function ScoreboardPage({ params }: PageProps<"/scoreboard/[gameId]">) {
   return (
-    <Suspense fallback={<div style={{ minHeight: "100dvh", background: "#05070d" }} />}>
+    <Suspense fallback={<div style={{ minHeight: "100dvh", background: "#0a0f24" }} />}>
       {params.then(({ gameId }) => (
         <Screen gameId={gameId} />
       ))}

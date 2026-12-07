@@ -16,11 +16,12 @@ import {
 } from "@/lib/tournament/clock";
 import { useTimeoutLeft } from "./TimeoutBanner";
 
-const BG = "radial-gradient(ellipse at 50% 0%, #16233f 0%, #0a1020 55%, #05070d 100%)";
-const PANEL = "rgba(255,255,255,.05)";
-const PANEL_BORDER = "rgba(255,255,255,.1)";
+// Same navy as the venue TV board.
+const BG = "radial-gradient(ellipse at 50% 0%, #1a2552 0%, #0a0f24 60%, #080c1d 100%)";
+const PANEL = "#141B3A";
+const PANEL_BORDER = "#26305A";
 const ORANGE = "#F2762E";
-const MUTED = "rgba(255,255,255,.6)";
+const MUTED = "#9AA6C8";
 const GREEN = "#34D399";
 const CURSOR_IDLE_MS = 3_000;
 
