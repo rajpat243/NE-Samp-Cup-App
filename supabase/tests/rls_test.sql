@@ -263,6 +263,40 @@ update public.games set status = 'final', home_score = 1 where id = '22222222-00
 select tests.eq((select home_team_id::text from public.games where id = '22222222-0000-0000-0000-0000000000e3'),
   '11111111-0000-0000-0000-00000000000a', 'a game already under way is not changed');
 
+-- ---------- team missing alerts (refs and scorekeepers tell the admins) ----------
+-- Game f1 is on court 2, worked by stats2 (b2). stats1 (b1) works court 1 only.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select tests.expect_fail($$select public.report_missing_team('22222222-0000-0000-0000-0000000000f1', '11111111-0000-0000-0000-00000000000c')$$, '42501');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+select tests.expect_fail($$select public.report_missing_team('22222222-0000-0000-0000-0000000000f1', '11111111-0000-0000-0000-00000000000c')$$, '42501');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
+select tests.expect_fail($$select public.report_missing_team('22222222-0000-0000-0000-0000000000f1', '11111111-0000-0000-0000-00000000000b')$$, '22023');
+select tests.eq((select team_id::text from public.report_missing_team('22222222-0000-0000-0000-0000000000f1', '11111111-0000-0000-0000-00000000000c')),
+  '11111111-0000-0000-0000-00000000000c', 'an official on the game can report a missing team');
+select public.report_missing_team('22222222-0000-0000-0000-0000000000f1', '11111111-0000-0000-0000-00000000000c');
+select tests.eq((select count(*)::text from public.missing_team_alerts where resolved_at is null), '1', 'reporting twice keeps one open alert');
+select tests.expect_fail($$select public.resolve_missing_team((select id from public.missing_team_alerts limit 1), 'announced')$$, '42501');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+select tests.eq((select count(*)::text from public.missing_team_alerts), '0', 'officials on other games do not see the alert');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select tests.eq((select resolution from public.resolve_missing_team((select id from public.missing_team_alerts limit 1), 'announced')),
+  'announced', 'an admin marks the alert announced');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
+select tests.eq((select (resolved_at is not null)::text || ':' || resolution from public.resolve_missing_team((select id from public.missing_team_alerts limit 1), 'arrived')),
+  'true:arrived', 'the official closes it when the team arrives');
+reset role;
+
 -- ---------- 10. signed out visitors get nothing ----------
 set role anon;
 select tests.expect_fail($$select count(*) from public.games$$, '42501');
