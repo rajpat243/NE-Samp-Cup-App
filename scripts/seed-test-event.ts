@@ -11,6 +11,11 @@
  * left paused so they still read sensibly later; --run-clocks starts them and
  * puts one game in a timeout (good for a quick demo, stale after a few minutes).
  *
+ * --now anchors the day to the current time instead of Jan 18: the 6 live
+ * games started a few minutes ago, the next slot starts in about 4 minutes
+ * (so the TV shows "starting soon"), all live clocks run, and the lunch
+ * window is set to the next couple of hours so teams get lunch suggestions.
+ *
  * Never touches admin accounts. Removes "Test Team A" and "Test Team B".
  * Refuses to run when the test teams already have games, unless --replace,
  * which deletes the test teams' games first. Undo with `npm run reset:test`.
@@ -37,7 +42,7 @@ type Team = { id: string; name: string };
 type Court = { id: number; name: string };
 type GameRow = { id: string; slot_start: string; court_id: number; home_team_id: string; away_team_id: string };
 
-const START = new Date("2027-01-18T15:30:00Z"); // 10:30 AM Eastern (EST, UTC-5)
+const EVENT_START = new Date("2027-01-18T15:30:00Z"); // 10:30 AM Eastern (EST, UTC-5)
 const SLOT_MINUTES = 20;
 
 async function inBatches<T>(items: T[], size: number, fn: (item: T) => Promise<void>) {
@@ -88,7 +93,14 @@ async function main() {
   const replace = flags.has("--replace");
   // Live games are left paused unless --run-clocks, so they still show real
   // times when someone opens the app hours later (and press Start themselves).
-  const runClocks = flags.has("--run-clocks");
+  const startNow = flags.has("--now");
+  const runClocks = startNow || flags.has("--run-clocks");
+  // With --now, the third slot (the live one) began 16 minutes ago, so the
+  // fourth starts in 4 minutes.
+  const MIN = 60_000;
+  const START = startNow
+    ? new Date(Math.floor(Date.now() / MIN) * MIN - (2 * SLOT_MINUTES + 16) * MIN)
+    : EVENT_START;
   loadEnvLocal();
   const playerPw = process.env.TEST_PLAYER_PASSWORD ?? "";
   const officialPw = process.env.TEST_OFFICIAL_PASSWORD ?? "";
@@ -241,6 +253,8 @@ async function main() {
     { status: "half1", period: 1, remaining: 6 * 60_000 + 30_000, running: true, progress: 0.15 },
     { status: "half2", period: 2, remaining: 1 * 60_000 + 35_000, running: true, progress: 0.9 },
   ];
+  // A demo of the live view wants all six games actually playing.
+  if (startNow) live[3] = { status: "half1", period: 1, remaining: 2 * 60_000 + 5_000, running: true, progress: 0.55 };
   for (const [i, g] of bySlot(2).entries()) {
     const s: (typeof live)[number] = { ...live[i % live.length] };
     if (!runClocks) {
@@ -264,6 +278,20 @@ async function main() {
     );
   }
   console.log(`Played out ${bySlot(0).length + bySlot(1).length} finals; ${bySlot(2).length} games live.`);
+
+  // ---------- lunch window ----------
+  if (startNow) {
+    const lunchStart = new Date(Math.ceil((Date.now() + 30 * MIN) / (5 * MIN)) * 5 * MIN);
+    const lunchEnd = new Date(lunchStart.getTime() + 120 * MIN);
+    check(
+      await sb
+        .from("app_settings")
+        .update({ lunch_start: lunchStart.toISOString(), lunch_end: lunchEnd.toISOString(), updated_at: new Date().toISOString() })
+        .eq("id", true),
+      "lunch window",
+    );
+    console.log(`Lunch window ${lunchStart.toISOString()} to ${lunchEnd.toISOString()}.`);
+  }
 
   // ---------- announcement ----------
   const existingAnn = check(await sb.from("announcements").select("id").eq("title", TEST_ANNOUNCEMENT_TITLE), "announcements") as unknown[];

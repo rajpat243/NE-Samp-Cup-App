@@ -38,6 +38,7 @@ export function SmrutiBhetList({ initial }: { initial: BhetPerson[] }) {
   const [people, setPeople] = useState(initial);
   const [query, setQuery] = useState("");
   const [center, setCenter] = useState("");
+  const [role, setRole] = useState("");
   const [status, setStatus] = useState<Status>("all");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<Set<string>>(new Set());
@@ -115,7 +116,7 @@ export function SmrutiBhetList({ initial }: { initial: BhetPerson[] }) {
     [people],
   );
   const q = query.trim().toLowerCase();
-  const inCenter = people.filter((p) => !center || p.center === center);
+  const inCenter = people.filter((p) => (!center || p.center === center) && (!role || p.role === role));
   const shown = inCenter.filter(
     (p) =>
       (status === "all" || (status === "received") === Boolean(p.receivedAt)) &&
@@ -132,7 +133,9 @@ export function SmrutiBhetList({ initial }: { initial: BhetPerson[] }) {
           <p className="text-2xl font-extrabold text-navy tabular-nums" data-testid="bhet-count">
             {receivedCount} <span className="text-base font-semibold text-muted">of {total} received</span>
           </p>
-          <span className="text-sm font-semibold text-muted">{center || "All centers"}</span>
+          <span className="text-sm font-semibold text-muted">
+            {[center || "All centers", role ? (ROLE_LABEL[role] ?? "Volunteers") : null].filter(Boolean).join(" · ")}
+          </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-chip" aria-hidden="true">
           <div className="h-full rounded-full bg-orange transition-all" style={{ width: `${pct}%` }} />
@@ -151,7 +154,7 @@ export function SmrutiBhetList({ initial }: { initial: BhetPerson[] }) {
         />
       </label>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         <select aria-label="Filter by center" value={center} onChange={(e) => setCenter(e.target.value)} className={cn(inputCls, "py-2.5")}>
           <option value="">All centers</option>
           {centers.map((c) => (
@@ -160,9 +163,17 @@ export function SmrutiBhetList({ initial }: { initial: BhetPerson[] }) {
             </option>
           ))}
         </select>
+        <select aria-label="Filter by role" value={role} onChange={(e) => setRole(e.target.value)} className={cn(inputCls, "py-2.5")}>
+          <option value="">All roles</option>
+          <option value="player">Players</option>
+          <option value="referee">Referees</option>
+          <option value="scorekeeper">Scorekeepers</option>
+          <option value="admin">Admins</option>
+          <option value="volunteer">Volunteers</option>
+        </select>
         <select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value as Status)} className={cn(inputCls, "py-2.5")}>
           <option value="all">Everyone</option>
-          <option value="waiting">Not received yet</option>
+          <option value="waiting">Not received</option>
           <option value="received">Received</option>
         </select>
       </div>
