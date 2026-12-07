@@ -7,6 +7,7 @@ export function FanGameCard({ g }: { g: GameView }) {
   return (
     <GameCard
       time={g.time}
+      startsAt={g.startsAt}
       court={g.court}
       status={g.status}
       detail={g.phaseLabel}

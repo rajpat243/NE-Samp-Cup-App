@@ -4,6 +4,7 @@ import { PlayoffControls } from "@/components/admin/PlayoffControls";
 import { PlayoffGameScheduler } from "@/components/admin/PlayoffGameScheduler";
 import { AdminSkeleton, AdminsOnly, Section, STATUS_LABEL, teamAbbr } from "@/components/admin/shared";
 import { TrophyIcon } from "@/components/icons";
+import { RunningLateTag } from "@/components/RunningLate";
 import { Avatar, Card, Chip, cn } from "@/components/ui";
 import { getAdminContext, loadCourts, loadGames, loadSettings, loadTeams, type GameRow } from "@/lib/data/admin";
 import { seedOrder } from "@/lib/tournament/playoffs";
@@ -64,7 +65,10 @@ function MatchCard({
       <div className="border-t border-card-border" />
       {line(g.away_team_id, g.away_score)}
       <div className="flex items-center justify-between border-t border-card-border px-3 py-2 text-[11px] font-semibold tracking-wide text-muted uppercase">
-        <span>{bye ? "Advances" : court ? `${court} · ${fmtTime(g.slot_start)}` : "Not scheduled"}</span>
+        <span className="flex flex-wrap items-center gap-1.5">
+          {bye ? "Advances" : court ? `${court} · ${fmtTime(g.slot_start)}` : "Not scheduled"}
+          {!bye && g.home_team_id && g.away_team_id && <RunningLateTag status={g.status} slotStart={g.slot_start} />}
+        </span>
         {!bye && (
           <Link href={`/admin/game?id=${g.id}`} className="text-navy hover:underline">
             {STATUS_LABEL[g.status]}

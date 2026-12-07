@@ -28,6 +28,8 @@
   --nav-idle: #6b7280;
   --live: #16a34a;
   --live-soft: #dcfce7;
+  --late: #a16207;
+  --late-soft: #fef3c7;
   --overlay: rgba(15, 23, 42, 0.4);
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 14px rgba(16, 24, 40, 0.06);
 }
@@ -57,6 +59,8 @@
   --nav-idle: #8b95a7;
   --live: #4ade80;
   --live-soft: #12301f;
+  --late: #facc15;
+  --late-soft: #3a3010;
   --overlay: rgba(0, 0, 0, 0.6);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
@@ -85,6 +89,8 @@
   --color-nav-idle: var(--nav-idle);
   --color-live: var(--live);
   --color-live-soft: var(--live-soft);
+  --color-late: var(--late);
+  --color-late-soft: var(--late-soft);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
   --shadow-card: var(--shadow);
