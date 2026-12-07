@@ -58,7 +58,7 @@ Run these on your own computer after registration closes. The spreadsheets conta
 
    Running it again is safe: existing members get their name, center and role updated, and passwords are left alone. Add `--reset-passwords` to set everyone's password again from the file and `PLAYER_PASSWORD`.
 
-3. Teams. Columns: `team_number, team_name, center, player1, player2, player3, player4` (BKMS IDs, `player4` optional). See `scripts/templates/teams-template.csv`. `team_number` (1, 2, 3… one per team) is how the app tracks a team: running the import again matches teams by number, so you can rename a team or change its roster without creating a duplicate. `team_name` is only what people see in the app. Players are matched by BKMS ID only; extra columns such as `Player 1 Name` are ignored, and headers like `Player 1 BKMS ID` also work.
+3. Teams. Use `templates/teams-template.xlsx`: one block of 4 rows per team, with Team Number, Team Name and Team Center once on the left and Player, First Name, Last Name, BKMS ID across (3 or 4 players per team). Numbers 1 to 35 are prefilled; unused numbers are skipped. The older one row per team layout (`team_number, team_name, center, player1..player4`) still imports. See `scripts/templates/teams-template.csv`. `team_number` (1, 2, 3… one per team) is how the app tracks a team: running the import again matches teams by number, so you can rename a team or change its roster without creating a duplicate. `team_name` is only what people see in the app. Players are matched by BKMS ID only; extra columns such as `Player 1 Name` are ignored, and headers like `Player 1 BKMS ID` also work.
 
    ```bash
    npm run import:teams -- data/teams.xlsx --dry-run

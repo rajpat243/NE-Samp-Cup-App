@@ -1,2 +1,9 @@
-team_number,team_name,team_center,player1,player2,player3,player4
-1,Example Team 1,Example Center,000001,000002,000003,
+team_number,team_name,team_center,player,first_name,last_name,bkms_id
+1,Example Team 1,Example Center,1,Test,One,000001
+,,,2,Test,Two,000002
+,,,3,Test,Three,000003
+,,,4,,,
+2,Example Team 2,Example Center,1,Test,Four,000004
+,,,2,Test,Five,000005
+,,,3,Test,Six,000006
+,,,4,Test,Seven,000007

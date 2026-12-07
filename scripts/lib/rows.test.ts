@@ -204,3 +204,51 @@ describe("parseTeams with player names in the sheet", () => {
     expect(teams[0].center).toBe("Hartford");
   });
 });
+
+describe("parseTeams with one block of rows per team", () => {
+  const blank = { team_number: "", team_name: "", team_center: "", player: "", first_name: "", last_name: "", bkms_id: "" };
+  const r = (fields: Record<string, unknown>) => ({ ...blank, ...fields });
+
+  it("folds each team's player rows, from a CSV with the team listed once", () => {
+    const { teams, errors } = parseTeams([
+      r({ team_number: 1, team_name: "Hawks", team_center: "Hartford", player: 1, bkms_id: "101" }),
+      r({ player: 2, bkms_id: "102" }),
+      r({ player: 3, bkms_id: "103" }),
+      r({ player: 4 }),
+      r({ team_number: 2, team_name: "Owls", team_center: "Edison", player: 1, bkms_id: "201" }),
+      r({ player: 2, bkms_id: "202" }),
+      r({ player: 3, bkms_id: "203" }),
+      r({ player: 4, bkms_id: "204" }),
+      r({ team_number: 3, player: 1 }),
+      r({ player: 2 }),
+    ]);
+    expect(errors).toEqual([]);
+    expect(teams.map((t) => [t.number, t.name, t.center, t.bkmsIds, t.line])).toEqual([
+      [1, "Hawks", "Hartford", ["101", "102", "103"], 2],
+      [2, "Owls", "Edison", ["201", "202", "203", "204"], 6],
+    ]);
+  });
+
+  it("treats a repeated number (merged cells) as the same team", () => {
+    const { teams } = parseTeams([
+      r({ team_number: 5, team_name: "Five", bkms_id: "1" }),
+      r({ team_number: 5, team_name: "Five", bkms_id: "2" }),
+      r({ team_number: 5, team_name: "Five", bkms_id: "3" }),
+    ]);
+    expect(teams).toHaveLength(1);
+    expect(teams[0].bkmsIds).toEqual(["1", "2", "3"]);
+  });
+
+  it("still catches a player on two teams", () => {
+    const { errors } = parseTeams([
+      r({ team_number: 1, team_name: "A", bkms_id: "1" }),
+      r({ bkms_id: "2" }),
+      r({ bkms_id: "3" }),
+      r({ team_number: 2, team_name: "B", bkms_id: "3" }),
+      r({ bkms_id: "4" }),
+      r({ bkms_id: "5" }),
+    ]);
+    expect(errors[0]).toMatchObject({ line: 5 });
+    expect(errors[0].message).toMatch(/3 is already on the team on row 2/);
+  });
+});
