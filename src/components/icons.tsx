@@ -127,14 +127,15 @@ export const UsersIcon = (p: IconProps) => (
 
 /** Plate with a fork on the left and a knife on the right. */
 export const FoodIcon = (p: IconProps) => (
-  <Svg strokeWidth={1.7} {...p}>
-    {/* fork */}
-    <path d="M2.5 3v4a1.75 1.75 0 0 0 3.5 0V3M4.25 3v18" />
-    {/* plate */}
-    <circle cx="12.25" cy="12" r="5.25" />
-    <circle cx="12.25" cy="12" r="2.75" />
-    {/* knife */}
-    <path d="M21 21V3c-1.6 1.2-2.3 3.6-2.3 6.6V13H21" />
+  // Solid fork, plate and knife. The plate is a disc inside a rim, cut apart
+  // by a thin gap (even-odd fill), so it reads at small sizes.
+  <Svg {...p} fill="currentColor" stroke="none">
+    <path d="M1.3 3a.4.4 0 0 1 .8 0v4.5h.5V3a.4.4 0 0 1 .8 0v4.5h.5V3a.4.4 0 0 1 .8 0v6a1.7 1.7 0 0 1-1.15 1.6v9.8a.6.6 0 0 1-1.2 0v-9.8A1.7 1.7 0 0 1 1.3 9z" />
+    <path
+      fillRule="evenodd"
+      d="M12 5.2a6.8 6.8 0 1 1 0 13.6a6.8 6.8 0 1 1 0-13.6zM12 6.6a5.4 5.4 0 1 0 0 10.8a5.4 5.4 0 1 0 0-10.8zM12 7.6a4.4 4.4 0 1 1 0 8.8a4.4 4.4 0 1 1 0-8.8z"
+    />
+    <path d="M22.4 3v17.4a.75.75 0 0 1-1.5 0v-8h-.6a.8.8 0 0 1-.8-.8c0-4 .8-7.2 2.2-8.9a.4.4 0 0 1 .7.3z" />
   </Svg>
 );
 

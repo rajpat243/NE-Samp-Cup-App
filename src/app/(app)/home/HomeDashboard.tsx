@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { PillTabs } from "@/components/PillTabs";
 import { ProfileCard, toProfileView } from "@/components/ProfileCard";
 import type { CurrentMember } from "@/lib/member";
@@ -18,6 +19,10 @@ import { formatSlotTime } from "@/lib/live/derive";
 import { describeLunch, suggestLunch, type LunchWindow } from "@/lib/tournament/lunch";
 
 type Tab = "team" | "events" | "food" | "rules" | "profile";
+
+function isTab(v: string | null): v is Tab {
+  return v === "team" || v === "events" || v === "food" || v === "rules" || v === "profile";
+}
 
 const TABS = [
   { value: "team" as const, label: "My Team", icon: <HomeIcon size={22} /> },
@@ -99,7 +104,13 @@ function LunchCard({ games, window }: { games: GameView[]; window: LunchWindow }
 
 export function HomeDashboard({ member, myGames: initialGames, eventSchedule, foodMenu, announcements, lunchWindow, teamStats, rules }: Props) {
   const myGames = useLiveScores(initialGames);
-  const [tab, setTab] = useState<Tab>("team");
+  // The tab lives in the URL (?tab=food) so the header's SAMP CUP wordmark
+  // (/home?tab=team) brings you back to My Team from any tab.
+  const params = useSearchParams();
+  const urlTab = params.get("tab");
+  const tab: Tab = isTab(urlTab) ? urlTab : "team";
+  // Next keeps useSearchParams in sync with native history updates.
+  const setTab = (t: Tab) => window.history.replaceState(null, "", `/home?tab=${t}`);
   const team = member?.team ?? null;
   const assignment = member ? ASSIGNMENTS[member.role] : undefined;
   const upcoming = myGames.filter((g) => g.status !== "final");
@@ -118,9 +129,10 @@ export function HomeDashboard({ member, myGames: initialGames, eventSchedule, fo
           )}
 
           {(team || !assignment) && (
-            <Card className="p-6">
+            <Card className="overflow-hidden">
               {team ? (
-                <Link href={`/teams/${team.id}`} className="flex items-center gap-5">
+                <>
+                <Link href={`/teams/${team.id}`} className="flex items-center gap-5 p-6">
                   <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-avatar text-2xl font-extrabold text-avatar-text">
                     {teamBadge(team.name)}
                   </span>
@@ -132,8 +144,14 @@ export function HomeDashboard({ member, myGames: initialGames, eventSchedule, fo
                     {teamStats?.center && <p className="text-muted">Center: {teamStats.center}</p>}
                   </div>
                 </Link>
+                {teamStats && (
+                  <div className="border-t border-card-border" data-testid="my-team-stats">
+                    <TeamStatsTable roster={teamStats.roster} totals={teamStats.totals} bare />
+                  </div>
+                )}
+                </>
               ) : (
-                <div className="flex items-center gap-5">
+                <div className="flex items-center gap-5 p-6">
                   <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-avatar text-2xl font-extrabold text-avatar-text">
                     ?
                   </span>
@@ -156,16 +174,9 @@ export function HomeDashboard({ member, myGames: initialGames, eventSchedule, fo
             </section>
           )}
 
-          {team && teamStats && (
-            <section className="space-y-4">
-              <SectionTitle>Team stats</SectionTitle>
-              <TeamStatsTable roster={teamStats.roster} totals={teamStats.totals} />
-            </section>
-          )}
-
           {results.length > 0 && (
             <section className="space-y-4">
-              <SectionTitle>Results</SectionTitle>
+              <SectionTitle>Finished games</SectionTitle>
               {results.map((g) => (
                 <FanGameCard key={g.id} g={g} />
               ))}

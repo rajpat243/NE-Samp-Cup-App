@@ -166,11 +166,6 @@ export function Scoreboard({
           align="right"
         />
       </div>
-      {stopClock && (
-        <p className="mt-3 rounded-xl bg-orange-soft px-3 py-2 text-center text-sm font-bold text-orange" role="status">
-          Final 2:00 · clock stops on fouls and out of bounds · shot clock on
-        </p>
-      )}
       {showTimeout && <TimeoutBanner game={game} home={home} away={away} offset={offset} />}
     </Card>
   );
