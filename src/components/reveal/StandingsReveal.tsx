@@ -66,7 +66,7 @@ export function StandingsReveal({ teams, unfinished }: { teams: RevealTeam[]; un
       onClick={next}
       className="relative flex h-dvh w-full cursor-pointer flex-col overflow-hidden select-none"
       style={{
-        background: "radial-gradient(ellipse at 50% 0%, #16233f 0%, #0a1020 55%, #05070d 100%)",
+        background: "radial-gradient(ellipse at 50% 0%, #1a2552 0%, #0a0f24 60%, #080c1d 100%)",
         color: "#fff",
         padding: "3vh 3vw",
       }}

@@ -100,7 +100,7 @@ export function ChampionCelebration({
           role="dialog"
           aria-modal="true"
           aria-labelledby="champion-title"
-          className="fixed inset-0 z-50 grid place-items-center bg-[#05070d]/85 p-5 backdrop-blur-sm"
+          className="fixed inset-0 z-50 grid place-items-center bg-[#060a1a]/85 p-5 backdrop-blur-sm"
           onClick={close}
           data-testid="champion-popup"
         >

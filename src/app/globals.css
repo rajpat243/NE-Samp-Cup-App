@@ -35,34 +35,35 @@
 }
 
 [data-theme="dark"] {
+  /* Navy, matching the venue TV board (bg #0A0F24, cards #141B3A). */
   color-scheme: dark;
-  --bg: #0d1016;
-  --card: #161b24;
-  --card-border: #262d3a;
-  --text: #f3f4f6;
-  --muted: #9aa3b2;
+  --bg: #0a0f24;
+  --card: #141b3a;
+  --card-border: #26305a;
+  --text: #f3f5fb;
+  --muted: #9aa6c8;
   --navy: #c9d6f2;
   --wordmark: #ffffff;
   --orange: #f2762e;
   --orange-strong: #ff8a45;
-  --orange-soft: #3a2316;
-  --chip: #232a36;
-  --chip-text: #c3cad6;
+  --orange-soft: #3a2a2e;
+  --chip: #1f2850;
+  --chip-text: #c6cfe6;
   --avatar: #93b0de;
   --avatar-text: #ffffff;
-  --avatar-soft: #262d3a;
+  --avatar-soft: #26305a;
   --avatar-soft-text: #93b0de;
-  --field: #1d232e;
-  --segment: #1d232e;
-  --nav: #11151c;
-  --nav-border: #232a36;
-  --nav-idle: #8b95a7;
+  --field: #1a2247;
+  --segment: #1a2247;
+  --nav: #0e1430;
+  --nav-border: #232c55;
+  --nav-idle: #8a96bc;
   --live: #4ade80;
-  --live-soft: #12301f;
+  --live-soft: #123232;
   --late: #facc15;
-  --late-soft: #3a3010;
-  --overlay: rgba(0, 0, 0, 0.6);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --late-soft: #3a3420;
+  --overlay: rgba(5, 8, 22, 0.65);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.2);
 }
 
 @theme inline {
