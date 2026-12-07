@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { PillTabs } from "@/components/PillTabs";
 import { ProfileCard, toProfileView } from "@/components/ProfileCard";
 import type { CurrentMember } from "@/lib/member";
@@ -13,13 +13,17 @@ import { ContentText } from "@/components/fan/ContentText";
 import { FanGameCard } from "@/components/fan/FanGameCard";
 import { teamBadge, type AnnouncementView, type GameView } from "@/lib/data/fan-shape";
 import { useLiveScores } from "@/components/fan/useLiveScores";
+import { TeamStatsTable, type RosterStatLine, type StatLine } from "@/components/fan/TeamStatsTable";
+import { formatSlotTime } from "@/lib/live/derive";
+import { describeLunch, suggestLunch, type LunchWindow } from "@/lib/tournament/lunch";
 
-type Tab = "team" | "events" | "food" | "profile";
+type Tab = "team" | "events" | "food" | "rules" | "profile";
 
 const TABS = [
   { value: "team" as const, label: "My Team", icon: <HomeIcon size={22} /> },
   { value: "events" as const, label: "Event Schedule", icon: <CalendarIcon size={22} /> },
   { value: "food" as const, label: "Food Menu", icon: <FoodIcon size={22} /> },
+  { value: "rules" as const, label: "Rules", icon: <BookIcon size={22} /> },
   { value: "profile" as const, label: "Profile", icon: <UserIcon size={22} /> },
 ];
 
@@ -62,9 +66,38 @@ type Props = {
   eventSchedule: string;
   foodMenu: string;
   announcements: AnnouncementView[];
+  lunchWindow: LunchWindow | null;
+  /** Tournament totals for the member's team (every player, regular season and playoffs). */
+  teamStats: { center: string; roster: RosterStatLine[]; totals: StatLine } | null;
+  /** The official rules, rendered on the server. */
+  rules: ReactNode;
 };
 
-export function HomeDashboard({ member, myGames: initialGames, eventSchedule, foodMenu, announcements }: Props) {
+/** Suggested lunch break for the member's team, from its current game times. */
+function LunchCard({ games, window }: { games: GameView[]; window: LunchWindow }) {
+  const suggestion = suggestLunch(
+    games.map((g) => g.startsAt),
+    window,
+  );
+  if (!suggestion) return null;
+  const { headline, detail } = describeLunch(suggestion, formatSlotTime);
+  return (
+    <Card className="flex items-start gap-4 border-orange bg-orange-soft px-5 py-4">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-orange text-white">
+        <FoodIcon size={22} />
+      </span>
+      <div className="min-w-0">
+        <p className="text-xs font-bold tracking-wider text-orange uppercase" data-testid="lunch-suggestion">
+          Suggested lunch for your team
+        </p>
+        <p className="mt-0.5 text-xl leading-tight font-bold text-text">{headline}</p>
+        <p className="mt-1 text-sm text-muted">{detail}</p>
+      </div>
+    </Card>
+  );
+}
+
+export function HomeDashboard({ member, myGames: initialGames, eventSchedule, foodMenu, announcements, lunchWindow, teamStats, rules }: Props) {
   const myGames = useLiveScores(initialGames);
   const [tab, setTab] = useState<Tab>("team");
   const team = member?.team ?? null;
@@ -96,6 +129,7 @@ export function HomeDashboard({ member, myGames: initialGames, eventSchedule, fo
                     <p className="mt-1 text-lg text-muted">
                       Record: {team.wins}-{team.losses}
                     </p>
+                    {teamStats?.center && <p className="text-muted">{teamStats.center}</p>}
                   </div>
                 </Link>
               ) : (
@@ -122,6 +156,13 @@ export function HomeDashboard({ member, myGames: initialGames, eventSchedule, fo
             </section>
           )}
 
+          {team && teamStats && (
+            <section className="space-y-4">
+              <SectionTitle>Team stats</SectionTitle>
+              <TeamStatsTable roster={teamStats.roster} totals={teamStats.totals} />
+            </section>
+          )}
+
           {results.length > 0 && (
             <section className="space-y-4">
               <SectionTitle>Results</SectionTitle>
@@ -130,8 +171,6 @@ export function HomeDashboard({ member, myGames: initialGames, eventSchedule, fo
               ))}
             </section>
           )}
-
-          <LinkCard href="/rules" icon={<BookIcon size={20} />} title="Official rules" note="Game logistics, scoring, fouls, overtime, seeding" />
 
           {announcements.length > 0 && (
             <section className="space-y-4">
@@ -160,14 +199,20 @@ export function HomeDashboard({ member, myGames: initialGames, eventSchedule, fo
           <EmptyState message="No event schedule available yet." />
         ))}
 
-      {tab === "food" &&
-        (foodMenu.trim() ? (
-          <Card className="p-6">
-            <ContentText text={foodMenu} title="Food Menu" icon={<FoodIcon size={26} />} />
-          </Card>
-        ) : (
-          <EmptyState message="No food menu available yet." />
-        ))}
+      {tab === "food" && (
+        <div className="space-y-4">
+          {team && lunchWindow && <LunchCard games={myGames} window={lunchWindow} />}
+          {foodMenu.trim() ? (
+            <Card className="p-6">
+              <ContentText text={foodMenu} title="Food Menu" icon={<FoodIcon size={26} />} />
+            </Card>
+          ) : (
+            <EmptyState message="No food menu available yet." />
+          )}
+        </div>
+      )}
+
+      {tab === "rules" && rules}
 
       {tab === "profile" &&
         (member ? (

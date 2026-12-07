@@ -140,9 +140,13 @@ export async function loadGameEvents(sb: SupabaseClient, gameId: string) {
 }
 
 export async function loadSettings(sb: SupabaseClient) {
-  const res = await sb.from("app_settings").select("bracket_revealed").maybeSingle();
+  const res = await sb.from("app_settings").select("bracket_revealed, lunch_start, lunch_end").maybeSingle();
   if (res.error) throw new AdminError(`Could not load settings: ${res.error.message}`);
-  return { bracketRevealed: Boolean(res.data?.bracket_revealed) };
+  return {
+    bracketRevealed: Boolean(res.data?.bracket_revealed),
+    lunchStart: (res.data?.lunch_start as string | null) ?? null,
+    lunchEnd: (res.data?.lunch_end as string | null) ?? null,
+  };
 }
 
 export type Announcement = {

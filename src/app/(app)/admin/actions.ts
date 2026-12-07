@@ -347,6 +347,35 @@ export async function setBracketRevealed(revealed: boolean): Promise<ActionResul
   });
 }
 
+/**
+ * Lunch serving window ("YYYY-MM-DDTHH:MM" Eastern), used for each team's
+ * suggested lunch time on the Food Menu tab. Pass two empty strings to clear it.
+ */
+export async function setLunchWindow(startLocal: string, endLocal: string): Promise<ActionResult> {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    if (!startLocal && !endLocal) {
+      ok(
+        await supabase.from("app_settings").update({ lunch_start: null, lunch_end: null, updated_at: new Date().toISOString() }).eq("id", true),
+        "Could not clear the lunch window",
+      );
+      return "Lunch window cleared. Teams won't see a suggested time.";
+    }
+    if (!startLocal || !endLocal) fail("Set both a start and an end time.");
+    const start = easternToUtc(startLocal);
+    const end = easternToUtc(endLocal);
+    if (end <= start) fail("Lunch has to end after it starts.");
+    ok(
+      await supabase
+        .from("app_settings")
+        .update({ lunch_start: start.toISOString(), lunch_end: end.toISOString(), updated_at: new Date().toISOString() })
+        .eq("id", true),
+      "Could not save the lunch window",
+    );
+    return "Lunch window saved. Teams now see a suggested lunch time.";
+  });
+}
+
 // ---------- announcements and content ----------
 
 export async function sendAnnouncement(title: string, body: string, roles: MemberRole[], centers: string[]): Promise<ActionResult> {

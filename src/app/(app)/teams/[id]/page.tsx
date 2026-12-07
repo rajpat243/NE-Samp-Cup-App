@@ -3,25 +3,10 @@ import { Suspense } from "react";
 import { Card, Chip, EmptyState, SectionTitle } from "@/components/ui";
 import { FanGameCard } from "@/components/fan/FanGameCard";
 import { LiveRefresher } from "@/components/fan/LiveRefresher";
-import { getTeamPage, type RosterLine } from "@/lib/data/fan";
+import { TeamStatsTable } from "@/components/fan/TeamStatsTable";
+import { getTeamPage } from "@/lib/data/fan";
 import { teamBadge } from "@/lib/data/fan-shape";
 import { BackLink } from "@/components/BackLink";
-
-const COLS = ["GP", "PTS", "REB", "STL", "BLK", "PF"] as const;
-
-function StatCells({ r, bold }: { r: Pick<RosterLine, "pts" | "reb" | "stl" | "blk" | "pf"> & { games?: number }; bold?: boolean }) {
-  const cell = "px-2 py-2.5 text-right tabular-nums";
-  return (
-    <>
-      <td className={`${cell} text-muted`}>{r.games ?? ""}</td>
-      <td className={`${cell} font-bold text-orange`}>{r.pts}</td>
-      <td className={`${cell} ${bold ? "font-bold" : ""}`}>{r.reb}</td>
-      <td className={`${cell} ${bold ? "font-bold" : ""}`}>{r.stl}</td>
-      <td className={`${cell} ${bold ? "font-bold" : ""}`}>{r.blk}</td>
-      <td className={`${cell} ${bold ? "font-bold" : ""}`}>{r.pf}</td>
-    </>
-  );
-}
 
 async function Team({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -53,34 +38,7 @@ async function Team({ params }: { params: Promise<{ id: string }> }) {
 
       <section>
         <SectionTitle className="mb-4">Roster</SectionTitle>
-        <Card className="overflow-hidden">
-          <div className="no-scrollbar overflow-x-auto">
-            <table className="w-full min-w-[420px] text-sm">
-              <thead>
-                <tr className="border-b border-card-border text-xs tracking-wider text-muted uppercase">
-                  <th className="py-3 pr-2 pl-4 text-left font-semibold sm:pl-6">Player</th>
-                  {COLS.map((c) => (
-                    <th key={c} className="px-2 py-3 text-right font-semibold last:pr-4 sm:last:pr-6">
-                      {c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {team.roster.map((r) => (
-                  <tr key={r.playerId} className="border-b border-card-border">
-                    <td className="py-2.5 pr-2 pl-4 font-semibold text-text sm:pl-6">{r.name}</td>
-                    <StatCells r={r} />
-                  </tr>
-                ))}
-                <tr className="bg-chip/60">
-                  <td className="py-2.5 pr-2 pl-4 font-bold text-navy sm:pl-6">Team</td>
-                  <StatCells r={team.totals} bold />
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <TeamStatsTable roster={team.roster} totals={team.totals} />
       </section>
 
       <section className="space-y-4">

@@ -1,16 +1,24 @@
 import { Suspense } from "react";
 import { getCurrentMember } from "@/lib/member";
-import { getHomeExtras } from "@/lib/data/fan";
+import { getHomeExtras, getTeamPage } from "@/lib/data/fan";
+import { loadRules } from "@/lib/rules";
+import { RulesContent } from "@/components/fan/RulesContent";
 import { HomeDashboard } from "./HomeDashboard";
 import { AnnouncementPopup } from "@/components/fan/AnnouncementPopup";
 
 async function HomeForMember() {
   const member = await getCurrentMember();
-  const extras = await getHomeExtras(member?.team?.id ?? null);
+  const teamId = member?.team?.id ?? null;
+  const [extras, teamPage] = await Promise.all([getHomeExtras(teamId), teamId ? getTeamPage(teamId) : Promise.resolve(null)]);
   return (
     <>
       <AnnouncementPopup announcements={extras.announcements} />
-      <HomeDashboard member={member} {...extras} />
+      <HomeDashboard
+        member={member}
+        {...extras}
+        teamStats={teamPage ? { center: teamPage.center, roster: teamPage.roster, totals: teamPage.totals } : null}
+        rules={<RulesContent rules={loadRules()} />}
+      />
     </>
   );
 }
