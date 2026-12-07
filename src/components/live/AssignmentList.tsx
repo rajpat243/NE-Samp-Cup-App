@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Card, EmptyState, SectionTitle, StatusBadge } from "@/components/ui";
+import { Card, cn, EmptyState, resultTone, SectionTitle, StatusBadge } from "@/components/ui";
 import { SearchIcon } from "@/components/icons";
 import { RunningLateTag } from "@/components/RunningLate";
-import { cardStatus, formatSlotTime, groupAssignments, periodLabel } from "@/lib/live/derive";
+import { cardStatus, formatSlotTime, groupAssignments, periodLabel, sideResult, winnerSide } from "@/lib/live/derive";
 import type { AssignmentGame } from "@/lib/live/server";
 import type { Duty } from "@/lib/live/types";
 
@@ -17,6 +17,9 @@ function AssignmentCard({ g, href }: { g: AssignmentGame; href: string }) {
     .map((role) => ({ role, names: g.officials.filter((o) => ROLE_OF[o.duty] === role).map((o) => o.name) }))
     .filter((x) => x.names.length);
   const myRoles = [...new Set(g.myDuties.map((d) => ROLE_OF[d]))];
+  const winner = winnerSide(g.status, g.home_score, g.away_score);
+  const hr = sideResult(winner, "home");
+  const ar = sideResult(winner, "away");
   return (
     <Link href={href} className="block">
       <Card className="px-5 py-4 transition hover:border-orange/50">
@@ -30,11 +33,21 @@ function AssignmentCard({ g, href }: { g: AssignmentGame; href: string }) {
           <StatusBadge status={cardStatus(g.status)} />
         </div>
         <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <p className="font-bold leading-tight text-navy">{g.homeName ?? "TBD"}</p>
-          <p className="text-2xl font-extrabold text-orange tabular-nums">
-            {g.status === "scheduled" ? "vs" : `${g.home_score} - ${g.away_score}`}
+          <p className={cn("font-bold leading-tight", resultTone(hr, "text-navy"))}>
+            {g.homeName ?? "TBD"}
           </p>
-          <p className="text-right font-bold leading-tight text-navy">{g.awayName ?? "TBD"}</p>
+          <p className="text-2xl font-extrabold text-orange tabular-nums">
+            {g.status === "scheduled" ? (
+              "vs"
+            ) : (
+              <>
+                <span className={resultTone(hr, "")}>{g.home_score}</span> - <span className={resultTone(ar, "")}>{g.away_score}</span>
+              </>
+            )}
+          </p>
+          <p className={cn("text-right font-bold leading-tight", resultTone(ar, "text-navy"))}>
+            {g.awayName ?? "TBD"}
+          </p>
         </div>
         {g.status !== "scheduled" && g.status !== "final" && (
           <p className="mt-1 text-center text-xs font-semibold text-muted uppercase">{periodLabel(g.status, g.period)}</p>

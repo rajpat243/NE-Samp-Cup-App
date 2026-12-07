@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ChevronDownIcon } from "./icons";
 import { RunningLateTag } from "./RunningLate";
-import { Card, StatusBadge, type GameStatus, cn } from "./ui";
+import { sideResult, winnerSide } from "@/lib/live/derive";
+import { Card, StatusBadge, resultTone, type GameStatus, cn } from "./ui";
 
 export type BoxScoreLine = { name: string; pts: number; reb: number; stl: number; blk: number; pf: number };
 
@@ -20,8 +21,8 @@ export type GameCardProps = {
   startsAt?: string | null;
 };
 
-function TeamName({ team, align }: { team: { name: string; href?: string }; align: "left" | "right" }) {
-  const cls = cn("text-lg leading-tight font-bold text-navy sm:text-xl", align === "right" && "text-right");
+function TeamName({ team, align, result }: { team: { name: string; href?: string }; align: "left" | "right"; result: "win" | "loss" | null }) {
+  const cls = cn("text-lg leading-tight font-bold sm:text-xl", resultTone(result, "text-navy"), align === "right" && "text-right");
   return team.href ? (
     <Link href={team.href} className={cn(cls, "underline-offset-4 hover:underline")}>
       {team.name}
@@ -68,6 +69,9 @@ function BoxScore({ team, lines }: { team: string; lines: BoxScoreLine[] }) {
 /** Matches the reference "All Games" card: time • court, status, home, orange score, away, collapsible box score. */
 export function GameCard({ time, court, status, home, away, players, detail, href, startsAt }: GameCardProps) {
   const hasScore = home.score !== null && away.score !== null;
+  const winner = winnerSide(status, home.score, away.score);
+  const homeResult = sideResult(winner, "home");
+  const awayResult = sideResult(winner, "away");
   return (
     <Card className="px-5 pt-4 pb-1 sm:px-6">
       <div className="flex items-center justify-between gap-3">
@@ -83,16 +87,24 @@ export function GameCard({ time, court, status, home, away, players, detail, hre
         </div>
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-4">
-        <TeamName team={home} align="left" />
+        <TeamName team={home} align="left" result={homeResult} />
         <p
           className={cn(
             "text-center text-3xl font-extrabold tabular-nums sm:text-4xl",
             hasScore ? "text-orange" : "text-muted",
           )}
         >
-          {hasScore ? `${home.score} - ${away.score}` : "vs"}
+          {hasScore ? (
+            <>
+              <span className={resultTone(homeResult, "")}>{home.score}</span>
+              <span className={winner ? "text-muted opacity-60" : ""}> - </span>
+              <span className={resultTone(awayResult, "")}>{away.score}</span>
+            </>
+          ) : (
+            "vs"
+          )}
         </p>
-        <TeamName team={away} align="right" />
+        <TeamName team={away} align="right" result={awayResult} />
       </div>
       {players && (
         <details className="border-t border-card-border">

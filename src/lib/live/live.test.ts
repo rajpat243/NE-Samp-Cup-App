@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   isRunningLate,
+  sideResult,
+  winnerSide,
   advanceLabel,
   boxScore,
   cardStatus,
@@ -220,5 +222,20 @@ describe("isRunningLate", () => {
     expect(isRunningLate({ status: "scheduled", slot_start: at }, t - 60_000)).toBe(false);
     expect(isRunningLate({ status: "half1", slot_start: at }, t + 10 * 60_000)).toBe(false);
     expect(isRunningLate({ status: "scheduled", slot_start: null }, t)).toBe(false);
+  });
+});
+
+describe("winnerSide", () => {
+  it("names the winner only once the game is final", () => {
+    expect(winnerSide("final", 30, 21)).toBe("home");
+    expect(winnerSide("final", 18, 25)).toBe("away");
+    expect(winnerSide("half2", 30, 21)).toBeNull();
+    expect(winnerSide("review", 30, 21)).toBeNull();
+    expect(winnerSide("final", 20, 20)).toBeNull();
+  });
+  it("turns into win or loss per side", () => {
+    expect(sideResult("home", "home")).toBe("win");
+    expect(sideResult("home", "away")).toBe("loss");
+    expect(sideResult(null, "away")).toBeNull();
   });
 });
