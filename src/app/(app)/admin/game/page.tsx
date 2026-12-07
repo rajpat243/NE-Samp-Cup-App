@@ -6,7 +6,8 @@ import { RunningLateTag } from "@/components/RunningLate";
 import { ActionButton, LiveRefresher } from "@/components/admin/kit";
 import { buttonCls } from "@/components/admin/styles";
 import { AdminSkeleton, AdminsOnly, Section, STATUS_LABEL, teamAbbr } from "@/components/admin/shared";
-import { Avatar, Card, Chip, cn, EmptyState } from "@/components/ui";
+import { Avatar, Card, Chip, cn, EmptyState, resultTone } from "@/components/ui";
+import { sideResult, winnerSide } from "@/lib/live/derive";
 import {
   fullName,
   getAdminContext,
@@ -61,6 +62,9 @@ async function GameAdmin({ searchParams }: { searchParams: PageProps<"/admin/gam
   const court = courts.find((c) => c.id === game.court_id);
   const onCourt = crew.filter((c) => c.court_id === game.court_id);
   const tone = toneOf(game.status);
+  const winner = winnerSide(game.status, game.home_score, game.away_score);
+  const hr = sideResult(winner, "home");
+  const ar = sideResult(winner, "away");
   // Later games on this court that a delay would push back too.
   const { count: laterCount } =
     game.status === "scheduled" && game.court_id && game.slot_start
@@ -95,14 +99,18 @@ async function GameAdmin({ searchParams }: { searchParams: PageProps<"/admin/gam
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
           <div className="flex min-w-0 flex-col items-start gap-1">
             <Avatar label={teamAbbr(home)} tone="solid" />
-            <p className="w-full font-bold break-words text-text">{home}</p>
+            <p className={cn("w-full font-bold break-words", resultTone(hr, "text-text"))}>
+              {home}
+            </p>
           </div>
           <p className="text-3xl font-extrabold text-orange tabular-nums">
-            {game.home_score} – {game.away_score}
+            <span className={resultTone(hr, "")}>{game.home_score}</span> – <span className={resultTone(ar, "")}>{game.away_score}</span>
           </p>
           <div className="flex min-w-0 flex-col items-end gap-1 text-right">
             <Avatar label={teamAbbr(away)} tone="solid" />
-            <p className="w-full font-bold break-words text-text">{away}</p>
+            <p className={cn("w-full font-bold break-words", resultTone(ar, "text-text"))}>
+              {away}
+            </p>
           </div>
         </div>
         <LiveRefresher active={tone === "live"} />

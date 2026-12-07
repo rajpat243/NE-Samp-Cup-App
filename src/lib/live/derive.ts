@@ -231,3 +231,18 @@ export function isRunningLate(
   const start = Date.parse(game.slot_start);
   return !Number.isNaN(start) && nowMs > start + RUNNING_LATE_GRACE_MS;
 }
+
+/**
+ * Which side won a finished game, or null if it isn't final yet (or the
+ * scores are level, which a final game shouldn't be). Used to light up the
+ * winner and dull the loser wherever a final score is shown.
+ */
+export function winnerSide(status: string, homeScore: number | null | undefined, awayScore: number | null | undefined): "home" | "away" | null {
+  if (status !== "final" || homeScore == null || awayScore == null || homeScore === awayScore) return null;
+  return homeScore > awayScore ? "home" : "away";
+}
+
+/** "win", "loss" or null (no result yet) for one side of a game. */
+export function sideResult(winner: "home" | "away" | null, side: "home" | "away"): "win" | "loss" | null {
+  return winner === null ? null : winner === side ? "win" : "loss";
+}

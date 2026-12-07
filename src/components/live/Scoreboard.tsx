@@ -1,7 +1,7 @@
 "use client";
 
-import { Card, cn } from "@/components/ui";
-import { cardStatus, periodLabel } from "@/lib/live/derive";
+import { Card, cn, resultTone, WinnerMark } from "@/components/ui";
+import { cardStatus, periodLabel, sideResult, winnerSide } from "@/lib/live/derive";
 import type { GameRow, TeamSide } from "@/lib/live/types";
 import { TimeoutBanner } from "./TimeoutBanner";
 import { RunningLateTag } from "@/components/RunningLate";
@@ -29,7 +29,9 @@ function TeamColumn({
   game,
   remaining,
   align,
+  result,
 }: {
+  result: "win" | "loss" | null;
   team: TeamSide | null;
   score: number;
   fouls: number;
@@ -47,10 +49,18 @@ function TeamColumn({
       <span className="grid h-11 w-11 place-items-center rounded-full bg-avatar-soft text-xs font-extrabold text-avatar-soft-text">
         {team ? teamBadge(team.name) : "?"}
       </span>
-      <p className="w-full text-base leading-tight font-bold break-words text-navy sm:text-lg">{team?.name ?? "TBD"}</p>
-      <p className="text-5xl leading-none font-extrabold text-orange tabular-nums sm:text-6xl" aria-label={`${team?.name ?? "Team"} score`}>
+      <p className={cn("w-full text-base leading-tight font-bold break-words sm:text-lg", resultTone(result, "text-navy"))}>{team?.name ?? "TBD"}</p>
+      <p
+        className={cn("text-5xl leading-none font-extrabold tabular-nums sm:text-6xl", resultTone(result, "text-orange"))}
+        aria-label={`${team?.name ?? "Team"} score`}
+      >
         {score}
       </p>
+      {result === "win" && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-orange-soft px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-orange uppercase">
+          <WinnerMark size={13} /> Winner
+        </span>
+      )}
       {playing && (
         <div className={cn("mt-1 flex flex-wrap gap-1 text-[11px] font-semibold", align === "right" && "justify-end")}>
           <span className="rounded-full bg-chip px-2 py-0.5 text-chip-text">Fouls {fouls}</span>
@@ -93,6 +103,7 @@ export function Scoreboard({
   const status = cardStatus(game.status);
   const showClock = !["scheduled", "review", "final"].includes(game.status);
   const stopClock = isStopClockTime(game.status, remaining);
+  const winner = winnerSide(game.status, game.home_score, game.away_score);
   return (
     <Card className={cn("px-4 sm:px-6", compact ? "py-3" : "py-5")}>
       <div className="flex items-center justify-between gap-2 text-xs font-semibold text-muted sm:text-sm">
@@ -133,6 +144,7 @@ export function Scoreboard({
           game={game}
           remaining={remaining}
           align="left"
+          result={sideResult(winner, "home")}
         />
         <div className="flex flex-col items-center gap-1 pt-2 text-center">
           <span className="text-xs font-bold tracking-wider text-muted uppercase">
@@ -164,6 +176,7 @@ export function Scoreboard({
           game={game}
           remaining={remaining}
           align="right"
+          result={sideResult(winner, "away")}
         />
       </div>
       {showTimeout && <TimeoutBanner game={game} home={home} away={away} offset={offset} />}

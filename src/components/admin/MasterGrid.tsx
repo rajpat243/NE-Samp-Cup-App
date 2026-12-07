@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useNowEvery } from "@/components/RunningLate";
 import { cn } from "@/components/ui";
-import { isRunningLate } from "@/lib/live/derive";
+import { isRunningLate, sideResult, winnerSide } from "@/lib/live/derive";
 import type { Grid, GridGame } from "@/app/(app)/admin/_lib/grid";
 import { toneOf } from "@/app/(app)/admin/_lib/grid";
 import { fmtTime } from "@/app/(app)/admin/_lib/time";
@@ -19,6 +19,8 @@ const toneCls = {
 function Cell({ g, late }: { g: GridGame; late: boolean }) {
   const tone = toneOf(g.status);
   const showScore = tone !== "upcoming";
+  const winner = winnerSide(g.status, g.home_score, g.away_score);
+  const dull = (side: "home" | "away") => (sideResult(winner, side) === "loss" ? "font-semibold text-muted opacity-60" : "");
   return (
     <Link
       href={`/admin/game?id=${g.id}`}
@@ -31,11 +33,11 @@ function Cell({ g, late }: { g: GridGame; late: boolean }) {
         </span>
         {g.phase === "playoff" && <span className="text-navy">PO</span>}
       </span>
-      <span className="mt-1 flex items-center justify-between gap-2 text-sm font-bold">
+      <span className={cn("mt-1 flex items-center justify-between gap-2 text-sm font-bold", dull("home"))}>
         <span className="truncate">{teamAbbr(g.home)}</span>
         {showScore && <span className="tabular-nums">{g.home_score}</span>}
       </span>
-      <span className="flex items-center justify-between gap-2 text-sm font-bold">
+      <span className={cn("flex items-center justify-between gap-2 text-sm font-bold", dull("away"))}>
         <span className="truncate">{teamAbbr(g.away)}</span>
         {showScore && <span className="tabular-nums">{g.away_score}</span>}
       </span>
