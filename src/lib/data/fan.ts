@@ -18,6 +18,7 @@ import {
   type LeaderSets,
   type PlayerGameRow,
 } from "./fan-shape";
+import type { LunchWindow } from "@/lib/tournament/lunch";
 
 const GAME_SELECT =
   "id, phase, round, bracket_round, bracket_index, status, period, slot_start, home_score, away_score, home_team_id, away_team_id, " +
@@ -163,8 +164,15 @@ const whenFmt = new Intl.DateTimeFormat("en-US", {
 
 export async function getHomeExtras(teamId: string | null) {
   const supabase = await createSupabaseServer();
-  if (!supabase) return { myGames: [] as GameView[], eventSchedule: "", foodMenu: "", announcements: [] as AnnouncementView[] };
-  const [content, announcements, rows] = await Promise.all([
+  if (!supabase)
+    return {
+      myGames: [] as GameView[],
+      eventSchedule: "",
+      foodMenu: "",
+      announcements: [] as AnnouncementView[],
+      lunchWindow: null as LunchWindow | null,
+    };
+  const [content, announcements, rows, settings] = await Promise.all([
     supabase.from("content").select("key, body").in("key", ["event_schedule", "food_menu"]),
     supabase
       .from("announcements")
@@ -172,12 +180,15 @@ export async function getHomeExtras(teamId: string | null) {
       .order("created_at", { ascending: false })
       .limit(10),
     teamId ? listGameRows() : Promise.resolve([] as GameRow[]),
+    supabase.from("app_settings").select("lunch_start, lunch_end").maybeSingle<{ lunch_start: string | null; lunch_end: string | null }>(),
   ]);
+  const lunch = settings.data;
   const body = (key: string) => (content.data ?? []).find((c) => c.key === key)?.body ?? "";
   return {
     myGames: sortGames(rows.filter((g) => g.home_team_id === teamId || g.away_team_id === teamId).map(toGameView)),
     eventSchedule: body("event_schedule"),
     foodMenu: body("food_menu"),
+    lunchWindow: lunch?.lunch_start && lunch.lunch_end ? { start: lunch.lunch_start, end: lunch.lunch_end } : null,
     announcements: (announcements.data ?? []).map((a) => ({
       id: a.id as string,
       title: (a.title as string) ?? "",

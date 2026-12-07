@@ -297,6 +297,17 @@ select tests.eq((select (resolved_at is not null)::text || ':' || resolution fro
   'true:arrived', 'the official closes it when the team arrives');
 reset role;
 
+-- ---------- lunch window: members read it, only admins set it ----------
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+update public.app_settings set lunch_start = '2027-01-18T16:30:00Z', lunch_end = '2027-01-18T19:00:00Z';
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select tests.eq((select to_char(lunch_end - lunch_start, 'HH24:MI') from public.app_settings), '02:30', 'players can read the lunch window');
+update public.app_settings set lunch_start = null;
+select tests.eq((select (lunch_start is not null)::text from public.app_settings), 'true', 'players cannot change the lunch window');
+reset role;
+select tests.expect_fail($$update public.app_settings set lunch_end = lunch_start - interval '1 hour'$$, '23514');
+
 -- ---------- 10. signed out visitors get nothing ----------
 set role anon;
 select tests.expect_fail($$select count(*) from public.games$$, '42501');
