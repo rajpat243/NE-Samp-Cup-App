@@ -4,7 +4,7 @@
  *   npm run import:members -- data/members.xlsx [--dry-run] [--reset-passwords]
  *
  * Columns: bkms_id, first_name, last_name, center, role (optional, default
- * player; "ref" works for referee), password (optional), shirt_size
+ * player; "ref" works for referee), password (optional), size
  * (optional, for the smruti bhet checklist).
  * Players without a password get PLAYER_PASSWORD from the environment. Staff
  * without one get STAFF_PASSWORD if it is set; otherwise they need their own.

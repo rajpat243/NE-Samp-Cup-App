@@ -46,7 +46,7 @@ Run these on your own computer after registration closes. The spreadsheets conta
    vercel env pull .env.local
    ```
 
-2. Members. Columns: `bkms_id, first_name, last_name, center, role, password`. `role` is optional (defaults to `player`). Staff must have a password; players can leave it blank and get the shared player password. See `scripts/templates/members-template.csv`.
+2. Members. Columns: `bkms_id, first_name, last_name, center, role, size, password`. `size` is required for everyone (smruti bhet clothing: YS, YM, YL, S, M, L, XL, 2XL, 3XL). `role` is optional (defaults to `player`). Staff must have a password; players can leave it blank and get the shared player password. See `scripts/templates/members-template.csv`.
 
    ```bash
    PLAYER_PASSWORD='choose-a-shared-password' npm run import:members -- data/members.xlsx --dry-run

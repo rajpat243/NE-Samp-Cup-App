@@ -41,7 +41,7 @@ describe("cells and headers", () => {
 describe("parseMembers", () => {
   it("accepts players without a password and defaults the role", () => {
     const { members, errors } = parseMembers([
-      { bkms_id: 1001, first_name: "Test", last_name: "Player", center: "Hartford" },
+      { bkms_id: 1001, first_name: "Test", last_name: "Player", size: "M", center: "Hartford" },
     ]);
     expect(errors).toEqual([]);
     expect(members[0]).toMatchObject({ bkmsId: "1001", role: "player", password: null, line: 2 });
@@ -49,8 +49,8 @@ describe("parseMembers", () => {
 
   it("requires staff to have their own password", () => {
     const { errors } = parseMembers([
-      { bkms_id: "1", first_name: "A", last_name: "B", role: "Scorekeeper" },
-      { bkms_id: "2", first_name: "A", last_name: "B", role: "admin", password: "abc" },
+      { bkms_id: "1", first_name: "A", last_name: "B", size: "M", role: "Scorekeeper" },
+      { bkms_id: "2", first_name: "A", last_name: "B", size: "M", role: "admin", password: "abc" },
     ]);
     expect(errors.map((e) => e.line)).toEqual([2, 3]);
     expect(errors[0].message).toMatch(/scorekeepers need their own password/);
@@ -59,10 +59,10 @@ describe("parseMembers", () => {
 
   it("rejects bad roles, missing names and duplicate IDs; skips blank lines", () => {
     const { members, errors } = parseMembers([
-      { bkms_id: "1", first_name: "A", last_name: "B" },
+      { bkms_id: "1", first_name: "A", last_name: "B", size: "M" },
       { bkms_id: "", first_name: "", last_name: "", center: "" },
-      { bkms_id: "1", first_name: "C", last_name: "D" },
-      { bkms_id: "3", first_name: "", last_name: "D", role: "coach" },
+      { bkms_id: "1", first_name: "C", last_name: "D", size: "M" },
+      { bkms_id: "3", first_name: "", last_name: "D", size: "M", role: "coach" },
     ]);
     expect(members).toHaveLength(1);
     expect(errors).toHaveLength(2);
@@ -73,14 +73,14 @@ describe("parseMembers", () => {
   });
 });
 
-describe("parseMembers roles, staff passwords and shirt sizes", () => {
+describe("parseMembers roles, staff passwords and sizes", () => {
   it("accepts the role spellings people type", () => {
     const { members, errors } = parseMembers(
       [
-        { bkms_id: "1", first_name: "A", last_name: "B", role: "Ref" },
-        { bkms_id: "2", first_name: "A", last_name: "B", role: "Referee" },
-        { bkms_id: "3", first_name: "A", last_name: "B", role: "Score Keeper" },
-        { bkms_id: "4", first_name: "A", last_name: "B", role: " PLAYER " },
+        { bkms_id: "1", first_name: "A", last_name: "B", size: "M", role: "Ref" },
+        { bkms_id: "2", first_name: "A", last_name: "B", size: "M", role: "Referee" },
+        { bkms_id: "3", first_name: "A", last_name: "B", size: "M", role: "Score Keeper" },
+        { bkms_id: "4", first_name: "A", last_name: "B", size: "M", role: " PLAYER " },
       ],
       { sharedStaffPassword: true },
     );
@@ -89,19 +89,32 @@ describe("parseMembers roles, staff passwords and shirt sizes", () => {
   });
 
   it("lets staff leave the password blank when a shared staff password is set", () => {
-    const rows = [{ bkms_id: "1", first_name: "A", last_name: "B", role: "ref" }];
+    const rows = [{ bkms_id: "1", first_name: "A", last_name: "B", size: "M", role: "ref" }];
     expect(parseMembers(rows).errors[0].message).toMatch(/STAFF_PASSWORD/);
     expect(parseMembers(rows, { sharedStaffPassword: true }).members[0]).toMatchObject({ role: "referee", password: null });
   });
 
-  it("reads an optional shirt size under common headers", () => {
-    const { members } = parseMembers([
-      { bkms_id: "1", first_name: "A", last_name: "B", shirt_size: "l" },
-      { bkms_id: "2", first_name: "A", last_name: "B", t_shirt_size: "xl" },
-      { bkms_id: "3", first_name: "A", last_name: "B", size: "YM" },
-      { bkms_id: "4", first_name: "A", last_name: "B" },
+  it("reads the size under common headers and the spellings people type", () => {
+    const { members, errors } = parseMembers([
+      { bkms_id: "1", first_name: "A", last_name: "B", size: "l" },
+      { bkms_id: "2", first_name: "A", last_name: "B", shirt_size: "xl" },
+      { bkms_id: "3", first_name: "A", last_name: "B", clothing_size: "Youth M" },
+      { bkms_id: "4", first_name: "A", last_name: "B", size: "XXL" },
+      { bkms_id: "5", first_name: "A", last_name: "B", size: "Medium" },
     ]);
-    expect(members.map((m) => m.shirtSize)).toEqual(["L", "XL", "YM", null]);
+    expect(errors).toEqual([]);
+    expect(members.map((m) => m.shirtSize)).toEqual(["L", "XL", "YM", "2XL", "M"]);
+  });
+
+  it("requires a valid size for everyone", () => {
+    const { members, errors } = parseMembers([
+      { bkms_id: "1", first_name: "A", last_name: "B" },
+      { bkms_id: "2", first_name: "A", last_name: "B", size: "huge" },
+    ]);
+    expect(members).toEqual([]);
+    expect(errors[0]).toMatchObject({ line: 2 });
+    expect(errors[0].message).toMatch(/size is missing/);
+    expect(errors[1].message).toMatch(/size "huge" must be one of/);
   });
 });
 

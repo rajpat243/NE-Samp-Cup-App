@@ -172,6 +172,16 @@ async function main() {
   );
   console.log(`${teams.length} teams of 4 saved.`);
 
+  // Smruti bhet sizes, as the delegates sheet would give them (mostly adult sizes).
+  const SIZE_MIX = ["M", "L", "L", "XL", "S", "M", "2XL", "YL", "L", "XL", "M", "3XL"];
+  check(
+    await sb.from("smruti_bhet").upsert(
+      [...players, ...officials].map((p, i) => ({ profile_id: pid(p.bkmsId), shirt_size: SIZE_MIX[i % SIZE_MIX.length] })),
+      { onConflict: "profile_id" },
+    ),
+    "save sizes",
+  );
+
   // ---------- courts and crews ----------
   const courts = await selectAll<Court>(sb, "courts", "id, name");
   const courtId = new Map<number, number>();

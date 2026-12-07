@@ -30,14 +30,14 @@ describe.skipIf(!existsSync(TEMPLATES))("Excel templates", () => {
     const file = await fill("delegates-template.xlsx", [
       ["000123", "Raj", "Patel", "Hartford", "player", "L"],
       ["612044", "Dev", "Shah", "Edison", "ref", "XL"],
-      ["700001", "Om", "Desai", "Boston", "scorekeeper", "", "secret-pass"],
+      ["700001", "Om", "Desai", "Boston", "scorekeeper", "YM", "secret-pass"],
     ]);
     const { members, errors } = parseMembers(await readRows(file), { sharedStaffPassword: true });
     expect(errors).toEqual([]);
     expect(members.map((m) => [m.bkmsId, m.role, m.center, m.shirtSize, m.password])).toEqual([
       ["000123", "player", "Hartford", "L", null],
       ["612044", "referee", "Edison", "XL", null],
-      ["700001", "scorekeeper", "Boston", null, "secret-pass"],
+      ["700001", "scorekeeper", "Boston", "YM", "secret-pass"],
     ]);
   });
 

@@ -37,7 +37,7 @@ async function Bhet() {
   return (
     <Section title="Smruti bhet">
       <p className="text-sm text-muted">
-        Check people off as they collect their smruti bhet. If it&apos;s a shirt, confirm the size before handing it over.
+        Check people off as they collect their smruti bhet. Confirm the size before handing it over.
         Everyone in the app is listed; add volunteers who aren&apos;t.
       </p>
       <SmrutiBhetList initial={people} />
