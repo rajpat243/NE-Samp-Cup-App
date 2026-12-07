@@ -41,16 +41,43 @@ describe.skipIf(!existsSync(TEMPLATES))("Excel templates", () => {
     ]);
   });
 
-  it("a filled teams template imports cleanly, matching players by BKMS ID", async () => {
-    const file = await fill("teams-template.xlsx", [
-      [1, "Hartford Heros", "Hartford", "000123", "Raj", "Patel", "612044", "Dev", "Shah", "700001", "Om", "Desai"],
-      [2, "Naak ane Mitro", "Edison", "800001", "A", "B", "800002", "C", "D", "800003", "E", "F", "800004", "G", "H"],
-    ]);
-    const { teams, errors } = parseTeams(await readRows(file));
+  it("a blank teams template (35 prefilled numbers) imports nothing and raises no errors", async () => {
+    const { teams, errors } = parseTeams(await readRows(path.join(TEMPLATES, "teams-template.xlsx")));
+    expect(errors).toEqual([]);
+    expect(teams).toEqual([]);
+  });
+
+  it("a filled teams template imports cleanly, one block of 4 rows per team", async () => {
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.readFile(path.join(TEMPLATES, "teams-template.xlsx"));
+    const ws = wb.worksheets[0];
+    // Team 1 in rows 2-5 (3 players), team 2 in rows 6-9 (4 players). Name and center go in the merged box.
+    ws.getCell("B2").value = "Hartford Heros";
+    ws.getCell("C2").value = "Hartford";
+    ["000123", "612044", "700001"].forEach((id, i) => (ws.getCell(`G${2 + i}`).value = id));
+    ws.getCell("E2").value = "Raj";
+    ws.getCell("B6").value = "Naak ane Mitro";
+    ws.getCell("C6").value = "Edison";
+    ["800001", "800002", "800003", "800004"].forEach((id, i) => (ws.getCell(`G${6 + i}`).value = id));
+    const out = path.join(mkdtempSync(path.join(tmpdir(), "tmpl-")), "teams.xlsx");
+    await wb.xlsx.writeFile(out);
+    const { teams, errors } = parseTeams(await readRows(out));
     expect(errors).toEqual([]);
     expect(teams.map((t) => [t.number, t.name, t.center, t.bkmsIds])).toEqual([
       [1, "Hartford Heros", "Hartford", ["000123", "612044", "700001"]],
       [2, "Naak ane Mitro", "Edison", ["800001", "800002", "800003", "800004"]],
     ]);
+  });
+
+  it("flags a stacked team with a name but too few players, on its first row", async () => {
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.readFile(path.join(TEMPLATES, "teams-template.xlsx"));
+    const ws = wb.worksheets[0];
+    ws.getCell("B10").value = "Short Team";
+    ws.getCell("G10").value = "900001";
+    const out = path.join(mkdtempSync(path.join(tmpdir(), "tmpl-")), "teams.xlsx");
+    await wb.xlsx.writeFile(out);
+    const { errors } = parseTeams(await readRows(out));
+    expect(errors).toEqual([{ line: 10, message: expect.stringMatching(/at least 3 players \(found 1\)/) }]);
   });
 });
