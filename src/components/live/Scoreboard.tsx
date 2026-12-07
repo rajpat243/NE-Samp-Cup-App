@@ -4,6 +4,7 @@ import { Card, cn } from "@/components/ui";
 import { cardStatus, periodLabel } from "@/lib/live/derive";
 import type { GameRow, TeamSide } from "@/lib/live/types";
 import { TimeoutBanner } from "./TimeoutBanner";
+import { RunningLateTag } from "@/components/RunningLate";
 import {
   foulPenalty,
   formatClock,
@@ -95,7 +96,10 @@ export function Scoreboard({
   return (
     <Card className={cn("px-4 sm:px-6", compact ? "py-3" : "py-5")}>
       <div className="flex items-center justify-between gap-2 text-xs font-semibold text-muted sm:text-sm">
-        <span>{court ?? ""}</span>
+        <span className="flex flex-wrap items-center gap-2">
+          {court ?? ""}
+          <RunningLateTag status={game.status} slotStart={game.slot_start} />
+        </span>
         <span className="flex items-center gap-2">
           {status === "live" && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-live-soft px-2.5 py-1 text-[11px] font-bold tracking-wider text-live uppercase">

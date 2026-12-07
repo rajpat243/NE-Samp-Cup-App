@@ -453,6 +453,17 @@ export async function moveGame(gameId: string, courtId: number | null, startLoca
   });
 }
 
+/** Pushes this game and every later unstarted game on its court back by `minutes`. */
+export async function delayCourt(gameId: string, minutes: number): Promise<ActionResult> {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const mins = Math.round(Number(minutes));
+    if (!Number.isFinite(mins) || mins < 1 || mins > 240) fail("Enter a delay between 1 and 240 minutes.");
+    const moved = ok(await supabase.rpc("delay_court", { p_game: gameId, p_minutes: mins }), "Could not delay the court") as number;
+    return `Moved ${moved} game${moved === 1 ? "" : "s"} back ${mins} minute${mins === 1 ? "" : "s"}.`;
+  });
+}
+
 // ---------- cleanup ----------
 
 function parseIds(raw: string) {

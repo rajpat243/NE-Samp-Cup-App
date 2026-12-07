@@ -308,6 +308,31 @@ select tests.eq((select (lunch_start is not null)::text from public.app_settings
 reset role;
 select tests.expect_fail($$update public.app_settings set lunch_end = lunch_start - interval '1 hour'$$, '23514');
 
+-- ---------- delay court: push a court's remaining games back ----------
+insert into public.games (id, court_id, slot_start, round, home_team_id, away_team_id) values
+  ('22222222-0000-0000-0000-0000000000d1', 2, '2030-01-01 15:00+00', 9, '11111111-0000-0000-0000-00000000000a', '11111111-0000-0000-0000-00000000000b'),
+  ('22222222-0000-0000-0000-0000000000d2', 2, '2030-01-01 15:20+00', 9, '11111111-0000-0000-0000-00000000000b', '11111111-0000-0000-0000-00000000000c'),
+  ('22222222-0000-0000-0000-0000000000d3', 1, '2030-01-01 15:40+00', 9, '11111111-0000-0000-0000-00000000000c', '11111111-0000-0000-0000-00000000000a');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
+select tests.expect_fail($$select public.delay_court('22222222-0000-0000-0000-0000000000d1', 10)$$, '42501');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select tests.expect_fail($$select public.delay_court('22222222-0000-0000-0000-0000000000d1', 30)$$, '23P01');
+select tests.eq((select slot_start::text from public.games where id = '22222222-0000-0000-0000-0000000000d2'),
+  '2030-01-01 15:20:00+00', 'a delay that would double book a team changes nothing');
+select tests.expect_fail($$select public.delay_court('22222222-0000-0000-0000-0000000000d1', 0)$$, '22023');
+reset role;
+update public.games set slot_start = '2030-01-01 17:00+00' where id = '22222222-0000-0000-0000-0000000000d3';
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select tests.eq(public.delay_court('22222222-0000-0000-0000-0000000000d1', 10)::text, '2', 'admin delays this game and the later one on the court');
+select tests.eq((select string_agg(to_char(slot_start at time zone 'UTC', 'HH24:MI'), ',' order by slot_start) from public.games
+  where id in ('22222222-0000-0000-0000-0000000000d1', '22222222-0000-0000-0000-0000000000d2', '22222222-0000-0000-0000-0000000000d3')),
+  '15:10,15:30,17:00', 'only that court moves, by 10 minutes');
+select tests.eq((select count(*)::text from public.activity_log where action = 'court_delayed'), '1', 'the delay is logged');
+reset role;
+delete from public.games where id in ('22222222-0000-0000-0000-0000000000d1', '22222222-0000-0000-0000-0000000000d2', '22222222-0000-0000-0000-0000000000d3');
+
 -- ---------- 10. signed out visitors get nothing ----------
 set role anon;
 select tests.expect_fail($$select count(*) from public.games$$, '42501');

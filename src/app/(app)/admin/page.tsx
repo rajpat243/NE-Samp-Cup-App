@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { LiveRefresher } from "@/components/admin/kit";
 import { buttonCls } from "@/components/admin/styles";
 import { GridLegend, MasterGrid } from "@/components/admin/MasterGrid";
+import { RunningLateList, type LateCandidate } from "@/components/admin/RunningLateList";
 import { AdminSkeleton, AdminsOnly, Section, Stat, STATUS_LABEL } from "@/components/admin/shared";
 import { OpenMissingAlerts } from "@/components/live/MissingTeam";
 import { Card } from "@/components/ui";
@@ -33,6 +34,18 @@ async function Overview() {
   const grid = buildGrid(courts, playable);
   const live = playable.filter((g) => toneOf(g.status) === "live").length;
   const final = playable.filter((g) => g.status === "final").length;
+  const courtName = new Map(courts.map((c) => [c.id, c.name]));
+  // Unstarted games with both teams set; the client list decides which are late right now.
+  const lateCandidates: LateCandidate[] = playable
+    .filter((g) => g.status === "scheduled" && g.slot_start && !waiting.has(g.id) && g.home !== "TBD" && g.away !== "TBD")
+    .map((g) => ({
+      id: g.id,
+      slot_start: g.slot_start,
+      status: g.status,
+      home: g.home,
+      away: g.away,
+      court: (g.court_id && courtName.get(g.court_id)) || "No court",
+    }));
 
   if (!courts.length || !games.length) {
     return (
@@ -65,6 +78,7 @@ async function Overview() {
         <Stat label="In progress" value={live} tone="live" />
         <Stat label="Final" value={final} tone="final" />
       </div>
+      <RunningLateList games={lateCandidates} />
       <Section
         title="Master grid"
         action={<LiveRefresher active={anyLive(playable)} />}

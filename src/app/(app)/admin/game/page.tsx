@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { DelayCourtTool } from "@/components/admin/DelayCourtTool";
 import { GameMoveForm } from "@/components/admin/GameMoveForm";
+import { RunningLateTag } from "@/components/RunningLate";
 import { ActionButton, LiveRefresher } from "@/components/admin/kit";
 import { buttonCls } from "@/components/admin/styles";
 import { AdminSkeleton, AdminsOnly, Section, STATUS_LABEL, teamAbbr } from "@/components/admin/shared";
@@ -59,6 +61,17 @@ async function GameAdmin({ searchParams }: { searchParams: PageProps<"/admin/gam
   const court = courts.find((c) => c.id === game.court_id);
   const onCourt = crew.filter((c) => c.court_id === game.court_id);
   const tone = toneOf(game.status);
+  // Later games on this court that a delay would push back too.
+  const { count: laterCount } =
+    game.status === "scheduled" && game.court_id && game.slot_start
+      ? await ctx.supabase
+          .from("games")
+          .select("id", { count: "exact", head: true })
+          .eq("court_id", game.court_id)
+          .eq("status", "scheduled")
+          .gt("slot_start", game.slot_start)
+          .neq("id", game.id)
+      : { count: 0 };
 
   return (
     <div className="space-y-5">
@@ -68,6 +81,7 @@ async function GameAdmin({ searchParams }: { searchParams: PageProps<"/admin/gam
       <Card className="space-y-4 p-5">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
           <span>{court?.name ?? "No court"}</span>·<span>{fmtTime(game.slot_start)}</span>
+          <RunningLateTag status={game.status} slotStart={game.slot_start} />
           {game.phase === "playoff" && <Chip className="px-2 py-0.5 text-xs">Playoff round {game.bracket_round}</Chip>}
           <span
             className={cn(
@@ -93,9 +107,16 @@ async function GameAdmin({ searchParams }: { searchParams: PageProps<"/admin/gam
         </div>
         <LiveRefresher active={tone === "live"} />
         <div className="flex flex-wrap gap-2">
-          <Link href={`/scorekeeper/${game.id}`} className={buttonCls("primary", "sm")}>
-            Open scorekeeper console
-          </Link>
+          {game.status !== "final" && game.home_team_id && game.away_team_id && (
+            <Link href={`/scorekeeper/${game.id}`} className={buttonCls("primary", "sm")} data-testid="admin-start-game">
+              {game.status === "scheduled" ? "Start game" : "Open scorekeeper"}
+            </Link>
+          )}
+          {game.status === "final" && (
+            <Link href={`/scorekeeper/${game.id}`} className={buttonCls("secondary", "sm")}>
+              Scorekeeper console
+            </Link>
+          )}
           <Link href={`/games/${game.id}`} className={buttonCls("secondary", "sm")}>
             Public game page
           </Link>
@@ -116,7 +137,21 @@ async function GameAdmin({ searchParams }: { searchParams: PageProps<"/admin/gam
         <Section title="Court and time">
           <Card className="p-4">
             {game.status === "scheduled" ? (
-              <GameMoveForm gameId={game.id} courts={courts} courtId={game.court_id} localStart={toEasternInput(game.slot_start)} />
+              <div className="space-y-5">
+                {/* Keyed on the saved values so the form shows the new time after a move or delay. */}
+                <GameMoveForm
+                  gameId={game.id}
+                  courts={courts}
+                  courtId={game.court_id}
+                  localStart={toEasternInput(game.slot_start)}
+                />
+                {game.court_id && game.slot_start && (
+                  <div className="border-t border-card-border pt-4">
+                    <p className="mb-2 text-sm font-semibold text-text">Delay court</p>
+                    <DelayCourtTool gameId={game.id} court={court?.name ?? "this court"} laterCount={laterCount ?? 0} />
+                  </div>
+                )}
+              </div>
             ) : (
               <p className="text-sm text-muted">This game has started, so it stays where it is.</p>
             )}

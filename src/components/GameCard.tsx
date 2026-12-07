@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronDownIcon } from "./icons";
+import { RunningLateTag } from "./RunningLate";
 import { Card, StatusBadge, type GameStatus, cn } from "./ui";
 
 export type BoxScoreLine = { name: string; pts: number; reb: number; stl: number; blk: number; pf: number };
@@ -15,6 +16,8 @@ export type GameCardProps = {
   detail?: string | null;
   /** Adds a "Game details" row linking here. */
   href?: string;
+  /** Scheduled start (ISO). An upcoming game past this time shows "Running late". */
+  startsAt?: string | null;
 };
 
 function TeamName({ team, align }: { team: { name: string; href?: string }; align: "left" | "right" }) {
@@ -63,14 +66,17 @@ function BoxScore({ team, lines }: { team: string; lines: BoxScoreLine[] }) {
 }
 
 /** Matches the reference "All Games" card: time • court, status, home, orange score, away, collapsible box score. */
-export function GameCard({ time, court, status, home, away, players, detail, href }: GameCardProps) {
+export function GameCard({ time, court, status, home, away, players, detail, href, startsAt }: GameCardProps) {
   const hasScore = home.score !== null && away.score !== null;
   return (
     <Card className="px-5 pt-4 pb-1 sm:px-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted sm:text-base">
-          {time} <span className="mx-1">•</span> {court}
-        </p>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="text-sm text-muted sm:text-base">
+            {time} <span className="mx-1">•</span> {court}
+          </p>
+          <RunningLateTag status={status} slotStart={startsAt} />
+        </div>
         <div className="flex shrink-0 items-center gap-2">
           {detail && <span className="text-xs font-semibold text-live">{detail}</span>}
           <StatusBadge status={status} />
