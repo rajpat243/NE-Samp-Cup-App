@@ -293,7 +293,7 @@ function TeamRow({
   return (
     <div className="flex min-w-0 items-center gap-[3cqmin]">
       <div className="min-w-0 flex-1">
-        <p className="font-bold break-words" style={{ fontSize: showScore ? "min(10cqmin, 5cqw)" : "min(11cqmin, 5.5cqw)", lineHeight: 1.1 }}>
+        <p className="font-bold break-words" style={{ fontSize: "min(13cqmin, 6.5cqw)", lineHeight: 1.1 }}>
           {name}
         </p>
         {showScore && (
@@ -316,24 +316,28 @@ function TeamRow({
   );
 }
 
-/** Progress of the game: halves fill each side of the halftime dot; overtime gets a bar of its own. */
+/**
+ * Time left in the game: the bar starts full and drains from right to left,
+ * passing the halftime dot in the middle at the end of the 1st half. Overtime
+ * gets a bar of its own.
+ */
 function TimeBar({ fraction, halftimeDot }: { fraction: number; halftimeDot: boolean }) {
   return (
     <div
       className="relative min-w-0 flex-1"
       style={{ height: "2.2cqmin", borderRadius: 999, background: "rgba(255,255,255,0.12)" }}
       role="progressbar"
-      aria-label="Game progress"
+      aria-label="Time left in the game"
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={Math.round(fraction * 100)}
+      aria-valuenow={Math.round((1 - fraction) * 100)}
       data-testid="tv-timebar"
     >
       <div
         style={{
           position: "absolute",
           inset: 0,
-          width: `${fraction * 100}%`,
+          width: `${(1 - fraction) * 100}%`,
           borderRadius: 999,
           background: `linear-gradient(90deg, ${YELLOW}, ${ORANGE})`,
           transition: "width 0.25s linear",
@@ -350,7 +354,7 @@ function TimeBar({ fraction, halftimeDot }: { fraction: number; halftimeDot: boo
             height: "4.2cqmin",
             transform: "translate(-50%, -50%)",
             borderRadius: 999,
-            background: fraction >= 0.5 ? "#fff" : NAVY,
+            background: fraction <= 0.5 ? "#fff" : NAVY,
             border: "0.7cqmin solid #fff",
           }}
         />
@@ -502,7 +506,7 @@ function LiveTile({
 }
 
 /** Upcoming games count as "starting soon" inside this window before their start. */
-const SOON_MS = 15 * 60_000;
+const SOON_MS = 5 * 60_000;
 
 function UpcomingTile({
   g,

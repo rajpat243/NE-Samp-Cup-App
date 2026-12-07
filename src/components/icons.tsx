@@ -125,10 +125,16 @@ export const UsersIcon = (p: IconProps) => (
   </Svg>
 );
 
+/** Plate with a fork on the left and a knife on the right. */
 export const FoodIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M3 17h13M4 13h11a1 1 0 0 1 1 1v3M3 20h14M17 4v16M17 4h3l-1 6h-2" />
-    <path d="M6 13a3.5 3.5 0 0 1 7 0" />
+  <Svg strokeWidth={1.7} {...p}>
+    {/* fork */}
+    <path d="M2.5 3v4a1.75 1.75 0 0 0 3.5 0V3M4.25 3v18" />
+    {/* plate */}
+    <circle cx="12.25" cy="12" r="5.25" />
+    <circle cx="12.25" cy="12" r="2.75" />
+    {/* knife */}
+    <path d="M21 21V3c-1.6 1.2-2.3 3.6-2.3 6.6V13H21" />
   </Svg>
 );
 

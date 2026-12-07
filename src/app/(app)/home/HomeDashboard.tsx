@@ -21,9 +21,9 @@ type Tab = "team" | "events" | "food" | "rules" | "profile";
 
 const TABS = [
   { value: "team" as const, label: "My Team", icon: <HomeIcon size={22} /> },
+  { value: "rules" as const, label: "Rules", icon: <BookIcon size={22} /> },
   { value: "events" as const, label: "Event Schedule", icon: <CalendarIcon size={22} /> },
   { value: "food" as const, label: "Food Menu", icon: <FoodIcon size={22} /> },
-  { value: "rules" as const, label: "Rules", icon: <BookIcon size={22} /> },
   { value: "profile" as const, label: "Profile", icon: <UserIcon size={22} /> },
 ];
 
@@ -129,7 +129,7 @@ export function HomeDashboard({ member, myGames: initialGames, eventSchedule, fo
                     <p className="mt-1 text-lg text-muted">
                       Record: {team.wins}-{team.losses}
                     </p>
-                    {teamStats?.center && <p className="text-muted">{teamStats.center}</p>}
+                    {teamStats?.center && <p className="text-muted">Center: {teamStats.center}</p>}
                   </div>
                 </Link>
               ) : (
