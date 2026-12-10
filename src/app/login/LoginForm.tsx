@@ -78,7 +78,7 @@ export function LoginForm() {
     "w-full rounded-2xl border border-card-border bg-card px-4 py-3.5 text-base text-text placeholder:text-muted focus:border-orange focus:outline-none";
 
   return (
-    <form onSubmit={onSubmit} className="mt-6 w-full space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="mt-7 w-full space-y-4" noValidate>
       <label className="block">
         <span className="mb-1.5 block text-sm font-semibold text-navy">BKMS ID</span>
         <input
