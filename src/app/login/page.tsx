@@ -5,21 +5,22 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <div className="flex justify-end px-4 pt-[max(env(safe-area-inset-top),1rem)] sm:px-6">
+    <div className="relative flex min-h-dvh flex-col">
+      {/* Floats in the corner so it doesn't push the form down on phones. */}
+      <div className="absolute top-[max(env(safe-area-inset-top),1rem)] right-4 sm:right-6">
         <ThemeToggle />
       </div>
-      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center px-4 pt-2">
+      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center px-4 pt-[max(env(safe-area-inset-top),1.5rem)] sm:pt-16">
         <Image
           src="/brand/samp-cup-badge.png"
           alt="Samp Cup 2027, Kishore Mandal New England"
           width={320}
           height={320}
           priority
-          className="h-44 w-44 sm:h-52 sm:w-52"
+          className="h-32 w-32 sm:h-52 sm:w-52"
         />
-        <h1 className="wordmark mt-4 text-4xl">SAMP CUP</h1>
-        <p className="mt-2 text-muted">Sign in with your BKMS ID</p>
+        <h1 className="wordmark mt-3 text-4xl">SAMP CUP</h1>
+        <p className="mt-1 text-muted">Sign in with your BKMS ID</p>
         <LoginForm />
       </main>
       <BapsFooter />
