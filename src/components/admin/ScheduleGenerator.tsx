@@ -5,7 +5,7 @@ import { publishSchedule, type ActionResult } from "@/app/(app)/admin/actions";
 import type { PreviewGame } from "@/app/(app)/admin/_lib/publish";
 import { easternToUtc, fmtDayTime, fmtTime } from "@/app/(app)/admin/_lib/time";
 import { Card, Chip, cn } from "@/components/ui";
-import { findConflicts, generateRegularSeason, ScheduleError } from "@/lib/tournament/schedule";
+import { backToBackTeams, findConflicts, generateRegularSeason, ScheduleError } from "@/lib/tournament/schedule";
 import { buttonCls, Field, inputCls, Notice } from "./kit";
 import { teamAbbr } from "./shared";
 
@@ -26,7 +26,7 @@ export function ScheduleGenerator({
   const [time, setTime] = useState("10:30");
   const [slotMinutes, setSlotMinutes] = useState(20);
   const [courtCount, setCourtCount] = useState(Math.min(6, courts.length) || 1);
-  const [rest, setRest] = useState(0);
+  const [rest, setRest] = useState(1);
   const [preview, setPreview] = useState<PreviewGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -57,6 +57,7 @@ export function ScheduleGenerator({
   };
 
   const conflicts = preview ? findConflicts(preview) : [];
+  const backToBack = preview ? backToBackTeams(preview) : [];
   const slots = preview ? [...new Set(preview.map((g) => g.startsAt))].sort() : [];
   const endsAt = slots.length ? new Date(new Date(slots[slots.length - 1]).getTime() + slotMinutes * 60_000) : null;
 
@@ -166,6 +167,12 @@ export function ScheduleGenerator({
               {conflicts.length ? `${conflicts.length} conflicts` : "No court, team or repeat conflicts"}
             </p>
           </div>
+          {backToBack.length > 0 && (
+            <p className="rounded-xl bg-orange-soft px-3 py-2 text-sm text-text">
+              {backToBack.length} team{backToBack.length === 1 ? " plays" : "s play"} back to back:{" "}
+              {backToBack.map((t) => teamName.get(t) ?? t).join(", ")}. Pick more rest above and generate again to avoid it.
+            </p>
+          )}
           {conflicts.length > 0 && (
             <ul className="list-disc pl-5 text-sm text-red-500">
               {conflicts.slice(0, 10).map((c) => (

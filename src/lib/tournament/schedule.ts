@@ -13,7 +13,7 @@ export type ScheduleOptions = {
   startsAt: Date;
   slotMinutes?: number;
   gamesPerTeam?: number;
-  /** Minimum empty slots between a team's games. 0 allows back to back. */
+  /** Minimum empty slots between a team's games. Defaults to 1 (no back to back). 0 allows back to back. */
   minRestSlots?: number;
   /** Injected for tests; defaults to Math.random. */
   random?: () => number;
@@ -77,7 +77,7 @@ export function generateRegularSeason(opts: ScheduleOptions): ScheduleResult {
     startsAt,
     slotMinutes = 20,
     gamesPerTeam = 4,
-    minRestSlots = 0,
+    minRestSlots = 1,
     random = Math.random,
   } = opts;
 
@@ -124,6 +124,18 @@ export function generateRegularSeason(opts: ScheduleOptions): ScheduleResult {
     slotsUsed,
     endsAt: new Date(startsAt.getTime() + slotsUsed * slotMinutes * 60_000),
   };
+}
+
+/** Team ids that play in two neighbouring slots at least once. */
+export function backToBackTeams(games: Pick<ScheduledGame, "slot" | "homeTeamId" | "awayTeamId">[]): string[] {
+  const slots = new Map<string, number[]>();
+  for (const g of games) for (const t of [g.homeTeamId, g.awayTeamId]) slots.set(t, [...(slots.get(t) ?? []), g.slot]);
+  const out: string[] = [];
+  for (const [t, s] of slots) {
+    s.sort((a, b) => a - b);
+    if (s.some((v, i) => i > 0 && v - s[i - 1] <= 1)) out.push(t);
+  }
+  return out;
 }
 
 export type ScheduleConflict = { kind: "court" | "team" | "repeat"; message: string };
