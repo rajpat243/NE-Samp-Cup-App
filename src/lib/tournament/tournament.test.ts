@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { greeting, initials } from "./greeting";
-import { findConflicts, generateRegularSeason, roundRobinRounds, ScheduleError } from "./schedule";
+import { backToBackTeams, findConflicts, generateRegularSeason, roundRobinRounds, ScheduleError } from "./schedule";
 import { computeStandings, type FinalGame } from "./standings";
 import { champion, createBracket, recordWinner, seedOrder } from "./playoffs";
 import {
@@ -87,6 +87,25 @@ describe("schedule", () => {
       const slots = games.filter((g) => g.homeTeamId === t || g.awayTeamId === t).map((g) => g.slot).sort((a, b) => a - b);
       for (let i = 1; i < slots.length; i++) expect(slots[i] - slots[i - 1]).toBeGreaterThan(1);
     }
+  });
+
+  it("never schedules back to back by default (30 teams, 6 courts)", () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const { games, slotsUsed } = generateRegularSeason({ teamIds: teams(30), courts: 6, startsAt: new Date(), random: rng(seed) });
+      expect(backToBackTeams(games)).toEqual([]);
+      expect(slotsUsed).toBeLessThanOrEqual(11);
+    }
+  });
+
+  it("flags back to back teams", () => {
+    const g = [
+      { slot: 0, homeTeamId: "A", awayTeamId: "B" },
+      { slot: 1, homeTeamId: "A", awayTeamId: "C" },
+      { slot: 3, homeTeamId: "B", awayTeamId: "C" },
+    ];
+    expect(backToBackTeams(g).sort()).toEqual(["A"]);
+    const loose = generateRegularSeason({ teamIds: teams(30), courts: 6, startsAt: new Date(), minRestSlots: 0, random: rng(7) });
+    expect(backToBackTeams(loose.games).length).toBeGreaterThan(0);
   });
 
   it("finds conflicts in a bad schedule", () => {
